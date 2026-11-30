@@ -5,10 +5,10 @@ import { requireRole, ADMIN, ALL } from './access.server';
 import { one, todayIso } from './util';
 
 export const saveClass = signedInFn({ method: 'POST', description: 'Creates or renames a class' })
-  .validator(z.object({ id: z.string().optional(), name: z.string().min(1), order: z.number(), monthlyFee: z.number().min(0) }))
+  .validator(z.object({ id: z.string().optional(), name: z.string().min(1), order: z.number(), monthlyFee: z.number().min(0), level: z.string().default('') }))
   .handler(async ({ data, context }) => {
     await requireRole(context.user, ADMIN);
-    const record = { className: data.name, order: data.order, monthlyFee: data.monthlyFee };
+    const record = { className: data.name, order: data.order, monthlyFee: data.monthlyFee, educationalLevel: data.level || null };
     if (data.id) await zite.classes.update({ id: data.id, record });
     else {
       const c = await zite.classes.create({ record });
@@ -31,10 +31,10 @@ export const deleteClass = signedInFn({ method: 'POST', description: 'Deletes a 
   });
 
 export const saveSection = signedInFn({ method: 'POST', description: 'Creates or edits a section' })
-  .validator(z.object({ id: z.string().optional(), classId: z.string(), name: z.string().min(1), teacherId: z.string().nullable() }))
+  .validator(z.object({ id: z.string().optional(), classId: z.string(), name: z.string().min(1), teacherId: z.string().nullable(), capacity: z.number().min(0).default(0), classroom: z.string().default('') }))
   .handler(async ({ data, context }) => {
     await requireRole(context.user, ADMIN);
-    const record = { sectionName: data.name, class: data.classId, classTeacher: data.teacherId };
+    const record = { sectionName: data.name, class: data.classId, classTeacher: data.teacherId, capacity: data.capacity || null, classroom: data.classroom || null };
     if (data.id) await zite.sections.update({ id: data.id, record });
     else await zite.sections.create({ record });
   });
@@ -68,12 +68,15 @@ export const deleteSubject = signedInFn({ method: 'POST', description: 'Deletes 
 export const saveStaff = signedInFn({ method: 'POST', description: 'Adds or edits a staff member and their sign-in role' })
   .validator(z.object({
     id: z.string().optional(), name: z.string().min(2), email: z.string().email(), phone: z.string().default(''),
-    role: z.enum(['Super Admin', 'Accountant', 'Teacher']), gender: z.enum(['Male', 'Female']), monthlySalary: z.number().min(0), active: z.boolean(),
+    role: z.enum(['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer']), gender: z.enum(['Male', 'Female']), monthlySalary: z.number().min(0), active: z.boolean(),
+    staffId: z.string().default(''), qualification: z.string().default(''), specialization: z.string().default(''), employmentDate: z.string().nullable().default(null),
+    levels: z.array(z.string()).default([]), employmentStatus: z.enum(['Active', 'On Leave', 'Resigned']).default('Active'),
   }))
   .handler(async ({ data, context }) => {
     const me = await requireRole(context.user, ADMIN);
     if (data.id === me.id && (data.role !== 'Super Admin' || !data.active)) throw new ZiteError('BAD_REQUEST', "You can't remove your own admin access.");
-    const record = { fullName: data.name, email: data.email.toLowerCase(), phone: data.phone, role: data.role, gender: data.gender, monthlySalary: data.monthlySalary, active: data.active };
+    const record = { fullName: data.name, email: data.email.toLowerCase(), phone: data.phone, role: data.role, gender: data.gender, monthlySalary: data.monthlySalary, active: data.active,
+      staffId: data.staffId || null, qualification: data.qualification || null, specialization: data.specialization || null, employmentDate: data.employmentDate, assignedLevels: data.levels, employmentStatus: data.employmentStatus };
     if (data.id) await zite.staff.update({ id: data.id, record });
     else await zite.staff.create({ record });
   });

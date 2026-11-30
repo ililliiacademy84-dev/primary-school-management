@@ -18,7 +18,9 @@ import { Avatar, PageHeader, StatusBadge } from '../../components/kit';
 import { deleteStaff, saveStaff } from '../../lib/school.functions';
 import { structureQuery } from '../../lib/queries';
 import type { getStructure } from '../../lib/core.functions';
-import { money } from '../../lib/util';
+import { LEVELS, ROLES, fromIso, money, toIso } from '../../lib/util';
+import { Checkbox } from '@project/components/ui/checkbox';
+import { DatePicker } from '@project/components/ui/date-picker';
 
 export const Route = createFileRoute('/_app/staff')({
   head: () => ({ meta: [{ title: 'Staff | The Educators' }] }),
@@ -40,7 +42,10 @@ function StaffPage() {
   });
   const columns = useMemo<ColumnDef<Staff>[]>(() => [
     { accessorKey: 'name', header: 'Name', cell: c => <span className="flex items-center gap-2"><Avatar name={c.row.original.name} />{c.row.original.name}</span> },
+    { accessorKey: 'staffId', header: 'ID' },
     { accessorKey: 'role', header: 'Role' },
+    { id: 'lv', header: 'Levels', accessorFn: r => r.levels.join(', ') },
+    { accessorKey: 'qualification', header: 'Qualification' },
     { accessorKey: 'email', header: 'Sign-in email' },
     { accessorKey: 'phone', header: 'Phone' },
     { accessorKey: 'monthlySalary', header: 'Salary', cell: c => money(c.row.original.monthlySalary) },
@@ -52,7 +57,7 @@ function StaffPage() {
   ], []);
   return (
     <div>
-      <PageHeader title="Staff Management" icon={UsersRound}><Button onClick={() => setEdit({ role: 'Teacher', gender: 'Female', active: true, monthlySalary: 0 })}><Plus className="mr-1.5 h-4 w-4" />Add staff</Button></PageHeader>
+      <PageHeader title="Teachers & Staff" icon={UsersRound}><Button onClick={() => setEdit({ role: 'Teacher', gender: 'Female', active: true, monthlySalary: 0 })}><Plus className="mr-1.5 h-4 w-4" />Add staff</Button></PageHeader>
       <p className="mb-4 text-sm text-muted-foreground">Staff sign in with their email and a one-time code. Their role decides what they can open.</p>
       <DataTable data={data.staff} columns={columns} searchPlaceholder="Search staff…" />
       {edit && <StaffDialog initial={edit} onClose={() => setEdit(null)} />}
@@ -62,7 +67,8 @@ function StaffPage() {
 }
 
 function StaffDialog({ initial, onClose }: { initial: Partial<Staff>; onClose: () => void }) {
-  const [v, setV] = useState({ name: initial.name ?? '', email: initial.email ?? '', phone: initial.phone ?? '', role: (initial.role ?? 'Teacher') as 'Teacher', gender: (initial.gender || 'Female') as 'Female', monthlySalary: initial.monthlySalary ?? 0, active: initial.active ?? true });
+  const [v, setV] = useState({ name: initial.name ?? '', email: initial.email ?? '', phone: initial.phone ?? '', role: (initial.role ?? 'Teacher') as 'Teacher', gender: (initial.gender || 'Female') as 'Female', monthlySalary: initial.monthlySalary ?? 0, active: initial.active ?? true,
+    staffId: initial.staffId ?? '', qualification: initial.qualification ?? '', specialization: initial.specialization ?? '', employmentDate: initial.employmentDate ?? null as string | null, levels: initial.levels ?? [] as string[], employmentStatus: (initial.employmentStatus ?? 'Active') as 'Active' | 'On Leave' | 'Resigned' });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const qc = useQueryClient();
   const save = useMutation({
@@ -76,15 +82,22 @@ function StaffDialog({ initial, onClose }: { initial: Partial<Staff>; onClose: (
   };
   return (
     <Dialog open onOpenChange={o => !o && onClose()}>
-      <DialogContent>
+      <DialogContent className="max-w-2xl">
         <DialogHeader><DialogTitle>{initial.id ? 'Edit staff' : 'Add staff'}</DialogTitle><DialogDescription>The email is what they use to sign in.</DialogDescription></DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid max-h-[65vh] gap-3 overflow-y-auto sm:grid-cols-2">
           <div className="space-y-1.5"><Label>Full name</Label><Input value={v.name} onChange={e => setV({ ...v, name: e.target.value })} />{errors.name && <p className="text-xs text-destructive">{errors.name}</p>}</div>
           <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={v.email} onChange={e => setV({ ...v, email: e.target.value })} />{errors.email && <p className="text-xs text-destructive">{errors.email}</p>}</div>
           <div className="space-y-1.5"><Label>Phone</Label><Input value={v.phone} onChange={e => setV({ ...v, phone: e.target.value })} /></div>
-          <div className="space-y-1.5"><Label>Role</Label><Select value={v.role} onValueChange={r => setV({ ...v, role: r as 'Teacher' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Super Admin', 'Accountant', 'Teacher'].map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1.5"><Label>Role</Label><Select value={v.role} onValueChange={r => setV({ ...v, role: r as 'Teacher' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1.5"><Label>Gender</Label><Select value={v.gender} onValueChange={g => setV({ ...v, gender: g as 'Female' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Female">Female</SelectItem><SelectItem value="Male">Male</SelectItem></SelectContent></Select></div>
           <div className="space-y-1.5"><Label>Monthly salary</Label><Input type="number" value={v.monthlySalary} onChange={e => setV({ ...v, monthlySalary: Number(e.target.value) || 0 })} /></div>
+          <div className="space-y-1.5"><Label>Staff / Teacher ID</Label><Input value={v.staffId} onChange={e => setV({ ...v, staffId: e.target.value })} placeholder="TCH-014" /></div>
+          <div className="space-y-1.5"><Label>Employment date</Label><DatePicker value={fromIso(v.employmentDate)} onChange={d => setV({ ...v, employmentDate: d ? toIso(d) : null })} /></div>
+          <div className="space-y-1.5"><Label>Qualification</Label><Input value={v.qualification} onChange={e => setV({ ...v, qualification: e.target.value })} placeholder="Diploma in Education" /></div>
+          <div className="space-y-1.5"><Label>Specialization</Label><Input value={v.specialization} onChange={e => setV({ ...v, specialization: e.target.value })} placeholder="Mathematics" /></div>
+          <div className="space-y-1.5"><Label>Employment status</Label><Select value={v.employmentStatus} onValueChange={x => setV({ ...v, employmentStatus: x as 'Active' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{['Active', 'On Leave', 'Resigned'].map(x => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1.5 sm:col-span-2"><Label>Assigned educational levels</Label><div className="flex flex-wrap gap-3 text-sm">{LEVELS.map(l => (
+            <label key={l} className="flex items-center gap-1.5"><Checkbox checked={v.levels.includes(l)} onCheckedChange={c => setV({ ...v, levels: c ? [...v.levels, l] : v.levels.filter(x => x !== l) })} />{l}</label>))}</div></div>
           <label className="flex items-center gap-2 text-sm sm:col-span-2"><Switch checked={v.active} onCheckedChange={a => setV({ ...v, active: a })} />Active (can sign in)</label>
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={save.isPending} onClick={submit}>Save</Button></DialogFooter>

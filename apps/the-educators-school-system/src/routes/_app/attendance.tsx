@@ -24,7 +24,7 @@ export const Route = createFileRoute('/_app/attendance')({
 const OPTS: { s: AttStatus; short: string; on: string }[] = [
   { s: 'Present', short: 'P', on: 'bg-tile-green text-white border-tile-green' },
   { s: 'Absent', short: 'A', on: 'bg-tile-red text-white border-tile-red' },
-  { s: 'Leave', short: 'L', on: 'bg-tile-orange text-white border-tile-orange' },
+  { s: 'Leave', short: 'E', on: 'bg-tile-orange text-white border-tile-orange' },
   { s: 'Late', short: 'Lt', on: 'bg-tile-cyan text-white border-tile-cyan' },
 ];
 
@@ -58,7 +58,7 @@ function Marker({ rows, onSave, saving }: { rows: { id: string; label: string; s
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-        {counts.map(c => <div key={c.s} className={cn('rounded-lg p-3 text-sm font-medium', c.on)}>{c.s} {c.n}</div>)}
+        {counts.map(c => <div key={c.s} className={cn('rounded-lg p-3 text-sm font-medium', c.on)}>{c.s === 'Leave' ? 'Excused' : c.s} {c.n}</div>)}
         <Button variant="outline" className="h-full" onClick={() => setMarks(Object.fromEntries(rows.map(r => [r.id, 'Present' as AttStatus])))}>Mark all present</Button>
       </div>
       <div className="divide-y rounded-lg border bg-card">
@@ -67,7 +67,7 @@ function Marker({ rows, onSave, saving }: { rows: { id: string; label: string; s
             <span>{r.label}</span>
             <div className="flex gap-1">
               {OPTS.map(o => (
-                <button key={o.s} onClick={() => setMarks(m => ({ ...m, [r.id]: o.s }))} className={cn('min-w-9 rounded border px-2.5 py-1 text-xs font-semibold', marks[r.id] === o.s ? o.on : 'hover:bg-muted')}>{o.short}</button>
+                <button key={o.s} title={o.s === 'Leave' ? 'Excused absence' : o.s} onClick={() => setMarks(m => ({ ...m, [r.id]: o.s }))} className={cn('min-w-9 rounded border px-2.5 py-1 text-xs font-semibold', marks[r.id] === o.s ? o.on : 'hover:bg-muted')}>{o.short}</button>
               ))}
             </div>
           </div>

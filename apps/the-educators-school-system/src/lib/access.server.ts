@@ -7,7 +7,7 @@ type U = { id: string; email: string; name?: string | null };
 /** Finds the signed-in person's staff record. The very first person to sign in, while no Super Admin exists, becomes one. */
 export async function getStaffFor(user: U) {
   const email = user.email.toLowerCase();
-  const { records } = await zite.staff.findAll({ limit: 500 });
+  const { records } = await zite.staff.findAll({ limit: 1000 });
   const mine = records.find(s => (s.email ?? '').toLowerCase() === email && s.active !== false);
   if (mine) return mine;
   if (!records.some(s => s.role === 'Super Admin')) {
@@ -25,6 +25,32 @@ export async function requireRole(user: U, roles: Role[]) {
   return staff;
 }
 
+/** Records who did what. Never blocks the action it describes. */
+export async function audit(user: U, action: string, entity: string, entityId: string, details = '') {
+  try {
+    await zite.auditLogs.create({ record: { action, entity, entityId, details, actorEmail: user.email } });
+  } catch (e) {
+    console.error('audit failed', e);
+  }
+}
+
+/** Posts an in-app notification to everyone holding one of the roles. */
+export async function notify(n: { title: string; message: string; category: string; roles: Role[]; link?: string }) {
+  try {
+    await zite.notifications.create({ record: { title: n.title, message: n.message, category: n.category, roles: n.roles, link: n.link ?? '' } });
+  } catch (e) {
+    console.error('notify failed', e);
+  }
+}
+
 export const ADMIN: Role[] = ['Super Admin'];
 export const OFFICE: Role[] = ['Super Admin', 'Accountant'];
-export const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher'];
+export const REGISTRY: Role[] = ['Super Admin', 'Accountant', 'Registrar', 'School Director'];
+export const LEADERS: Role[] = ['Super Admin', 'School Director'];
+export const ACADEMIC: Role[] = ['Super Admin', 'School Director', 'Teacher'];
+export const ATTEND: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Teacher'];
+export const HEALTH: Role[] = ['Super Admin', 'Health Officer'];
+export const PLAY: Role[] = ['Super Admin', 'School Director', 'Teacher', 'Health Officer'];
+export const REPORTS: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Report Officer', 'EMIS Officer'];
+export const EMIS: Role[] = ['Super Admin', 'School Director', 'EMIS Officer'];
+export const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];

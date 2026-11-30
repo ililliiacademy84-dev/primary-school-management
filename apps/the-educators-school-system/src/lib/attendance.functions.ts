@@ -1,14 +1,14 @@
 import { z } from 'zod';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { requireRole, ADMIN, ALL } from './access.server';
+import { requireRole, ADMIN, ATTEND, notify } from './access.server';
 import { one } from './util';
 
 const status = z.enum(['Present', 'Absent', 'Leave', 'Late']);
 export type AttStatus = z.infer<typeof status>;
 
 async function assertSection(user: { id: string; email: string }, sectionId: string) {
-  const me = await requireRole(user, ALL);
+  const me = await requireRole(user, ATTEND);
   if (me.role === 'Teacher') {
     const sec = await zite.sections.findOne({ id: sectionId });
     if (one(sec?.classTeacher) !== me.id) throw new ZiteError('FORBIDDEN', 'You can only mark attendance for your own section.');
@@ -43,7 +43,24 @@ export const saveSectionAttendance = signedInFn({ method: 'POST', description: "
       await zite.studentAttendance.bulkCreate({
         records: creates.slice(i, i + 100).map(m => ({ date: data.date, student: m.studentId, section: data.sectionId, status: m.status })),
       });
+    await flagRepeatedAbsences(data.marks.filter(m => m.status === 'Absent').map(m => m.studentId), data.date);
   });
+
+/** Three or more absences in the last 14 days raise a notification for the office and the class teacher. */
+async function flagRepeatedAbsences(ids: string[], date: string) {
+  if (!ids.length) return;
+  const { rows } = await zite.sql({
+    query: `SELECT s.id, s."fullName", COUNT(*) AS n FROM "StudentAttendance" a
+      JOIN "StudentAttendanceStudents" l ON l."studentAttendanceId" = a.id JOIN "Students" s ON s.id = l."studentsId"
+      WHERE a."status" = 'Absent' AND a."date" > ($2::date - INTERVAL '14 days') AND a."date" <= $2::date AND s.id::text = ANY($1::text[])
+      GROUP BY 1, 2 HAVING COUNT(*) >= 3`,
+    params: [ids, date],
+  });
+  await Promise.all(rows.map(r => notify({
+    title: 'Repeated absence', message: `${r.fullName} has been absent ${r.n} times in the last 14 days.`,
+    category: 'Attendance', roles: ['Super Admin', 'School Director', 'Registrar', 'Teacher'], link: `/students/${r.id}`,
+  })));
+}
 
 export const getStaffAttendance = signedInFn({ method: 'GET', description: 'All staff and their attendance for a day' })
   .validator(z.object({ date: z.string() }))

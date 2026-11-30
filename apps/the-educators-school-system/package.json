@@ -7,5 +7,12 @@
     "dev": "vite dev",
     "build": "vite build",
     "typecheck": "zitejs check"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "i18next": "^27.2.10",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "react-i18next": "^18.0.3"
   }
 }

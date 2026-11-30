@@ -36,7 +36,7 @@ function Students() {
   const { data } = useSuspenseQuery(studentsQuery);
   const { data: st } = useSuspenseQuery(structureQuery);
   const { data: me } = useSuspenseQuery(meQuery);
-  const isOffice = me.staff?.role !== 'Teacher';
+  const isOffice = ['Super Admin', 'Accountant', 'Registrar', 'School Director'].includes(me.staff?.role ?? '');
   const nav = useNavigate();
   const [section, setSection] = useState('all');
   const [status, setStatus] = useState('Active');

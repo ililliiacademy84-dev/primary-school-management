@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { requireRole, ADMIN, OFFICE, ALL } from './access.server';
+import { requireRole, ADMIN, OFFICE, ALL, ACADEMIC } from './access.server';
 import { one } from './util';
 
 // Expenses
@@ -61,7 +61,7 @@ export const deleteExam = signedInFn({ method: 'POST', description: 'Deletes an 
   });
 
 async function assertSubject(user: { id: string; email: string }, subjectId: string) {
-  const me = await requireRole(user, ALL);
+  const me = await requireRole(user, ACADEMIC);
   if (me.role === 'Teacher') {
     const sub = await zite.subjects.findOne({ id: subjectId });
     if (one(sub?.teacher) !== me.id) throw new ZiteError('FORBIDDEN', 'You can only enter marks for your own subjects.');

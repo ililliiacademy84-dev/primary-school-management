@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { signedInFn, ZiteError } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { requireRole, OFFICE, ALL } from './access.server';
+import { requireRole, REGISTRY, ALL, notify, audit } from './access.server';
 import { one, todayIso } from './util';
 
 const studentInput = z.object({
@@ -15,6 +15,9 @@ const studentInput = z.object({
   address: z.string().optional().default(''),
   photoUrl: z.string().nullable().optional(),
   feeDiscount: z.number().min(0).default(0),
+  emergencyName: z.string().optional().default(''),
+  emergencyPhone: z.string().optional().default(''),
+  academicYear: z.string().optional().default(''),
 });
 export type StudentInput = z.infer<typeof studentInput>;
 
@@ -28,6 +31,9 @@ const toRecord = (d: StudentInput) => ({
   familyCode: d.familyCode || null,
   address: d.address || null,
   feeDiscount: d.feeDiscount,
+  emergencyContactName: d.emergencyName || null,
+  emergencyContactPhone: d.emergencyPhone || null,
+  academicYear: d.academicYear || null,
   ...(d.photoUrl !== undefined ? { photo: d.photoUrl ? [d.photoUrl] : [] } : {}),
 });
 
@@ -47,6 +53,9 @@ const view = (s: Awaited<ReturnType<typeof zite.students.findOne>> & {}) => ({
   feeDiscount: s.feeDiscount ?? 0,
   status: s.status ?? 'Active',
   transferDate: (s as { transferDate?: string }).transferDate ?? null,
+  emergencyName: s.emergencyContactName ?? '',
+  emergencyPhone: s.emergencyContactPhone ?? '',
+  academicYear: s.academicYear ?? '',
 });
 export type StudentView = ReturnType<typeof view>;
 
@@ -102,50 +111,59 @@ export const getStudentProfile = signedInFn({ method: 'GET', description: "One s
 export const admitStudent = signedInFn({ method: 'POST', description: 'Admits a new student' })
   .validator(studentInput.extend({ inquiryId: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     const s = await zite.students.create({ record: { ...toRecord(data), admissionDate: todayIso(), status: 'Active' } });
     if (data.inquiryId) await zite.admissionInquiries.update({ id: data.inquiryId, record: { status: 'Converted' } });
+    await Promise.all([
+      notify({ title: 'New student registered', message: `${data.fullName} was admitted (No. ${s.admissionNumber ?? ''}).`, category: 'Registration', roles: ['Super Admin', 'School Director', 'Registrar'], link: `/students/${s.id}` }),
+      audit(context.user, 'create', 'Student', s.id, data.fullName),
+    ]);
     return { id: s.id, admissionNumber: s.admissionNumber ?? 0 };
   });
 
 export const bulkAdmit = signedInFn({ method: 'POST', description: 'Admits many students from an imported spreadsheet' })
   .validator(z.object({ rows: z.array(studentInput).min(1).max(500) }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     const today = todayIso();
     const recs = data.rows.map(r => ({ ...toRecord(r), admissionDate: today, status: 'Active' }));
     for (let i = 0; i < recs.length; i += 100) await zite.students.bulkCreate({ records: recs.slice(i, i + 100) });
+    await notify({ title: 'Students imported', message: `${recs.length} students were admitted from a spreadsheet.`, category: 'Registration', roles: ['Super Admin', 'School Director', 'Registrar'], link: '/students' });
+    await audit(context.user, 'bulk create', 'Student', '-', `${recs.length} rows`);
     return { count: recs.length };
   });
 
 export const updateStudent = signedInFn({ method: 'POST', description: "Edits a student's details" })
   .validator(studentInput.extend({ id: z.string() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     await zite.students.update({ id: data.id, record: toRecord(data) });
+    await audit(context.user, 'update', 'Student', data.id, data.fullName);
   });
 
 export const deleteStudent = signedInFn({ method: 'POST', description: 'Deletes a student record' })
   .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     await zite.students.delete({ id: data.id });
+    await audit(context.user, 'delete', 'Student', data.id);
   });
 
 export const setStudentStatus = signedInFn({ method: 'POST', description: 'Marks a student transferred, graduated or active again' })
-  .validator(z.object({ id: z.string(), status: z.enum(['Active', 'Transferred', 'Graduated']) }))
+  .validator(z.object({ id: z.string(), status: z.enum(['Active', 'Transferred', 'Graduated', 'Archived']) }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     await zite.students.update({
       id: data.id,
       record: { status: data.status, transferDate: data.status === 'Active' ? null : todayIso() } as never,
     });
+    await audit(context.user, `status: ${data.status}`, 'Student', data.id);
   });
 
 export const promoteStudents = signedInFn({ method: 'POST', description: 'Moves selected students to another section, or graduates them' })
   .validator(z.object({ ids: z.array(z.string()).min(1), toSectionId: z.string().nullable() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     if (!data.toSectionId) {
       await Promise.all(data.ids.map(id => zite.students.update({ id, record: { status: 'Graduated' } })));
     } else {
@@ -167,7 +185,7 @@ const inquiryInput = z.object({
 });
 
 export const listInquiries = signedInFn({ method: 'GET', description: 'Admission inquiries from parents' }).handler(async ({ context }) => {
-  await requireRole(context.user, OFFICE);
+  await requireRole(context.user, REGISTRY);
   const { records } = await zite.admissionInquiries.findAll({ limit: 1000, sort: [{ field: 'createdAt', direction: 'desc' }] });
   return records.map(r => ({
     id: r.id, childName: r.childName ?? '', guardianName: r.guardianName ?? '', phone: r.phone ?? '',
@@ -178,7 +196,7 @@ export const listInquiries = signedInFn({ method: 'GET', description: 'Admission
 export const saveInquiry = signedInFn({ method: 'POST', description: 'Creates or edits an admission inquiry' })
   .validator(inquiryInput.extend({ id: z.string().optional() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     const record = { childName: data.childName, guardianName: data.guardianName, phone: data.phone, classWanted: data.classId, notes: data.notes, status: data.status };
     if (data.id) await zite.admissionInquiries.update({ id: data.id, record });
     else await zite.admissionInquiries.create({ record });
@@ -187,6 +205,6 @@ export const saveInquiry = signedInFn({ method: 'POST', description: 'Creates or
 export const deleteInquiry = signedInFn({ method: 'POST', description: 'Deletes an admission inquiry' })
   .validator(z.object({ id: z.string() }))
   .handler(async ({ data, context }) => {
-    await requireRole(context.user, OFFICE);
+    await requireRole(context.user, REGISTRY);
     await zite.admissionInquiries.delete({ id: data.id });
   });

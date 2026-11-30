@@ -36,4 +36,9 @@ export const gradeFor = (pct: number, scale: GradeRow[]) => {
   return sorted.find(g => pct >= g.minPercent) ?? sorted[sorted.length - 1];
 };
 
-export type Role = 'Super Admin' | 'Accountant' | 'Teacher';
+export type Role = 'Super Admin' | 'Accountant' | 'Teacher' | 'School Director' | 'Registrar' | 'Health Officer' | 'Report Officer' | 'EMIS Officer';
+export const ROLES: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Accountant', 'Teacher', 'Health Officer', 'Report Officer', 'EMIS Officer'];
+export const LEVELS = ['PPS', 'Daycare', 'KG', 'Grades 1-4', 'Grades 5-8'] as const;
+
+export const REPORT_TYPES = ['registration', 'enrollment', 'teachers', 'gender', 'grade', 'attendance', 'health', 'playground', 'academicYear', 'emis'] as const;
+export type ReportType = (typeof REPORT_TYPES)[number];

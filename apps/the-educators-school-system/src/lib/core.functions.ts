@@ -15,6 +15,7 @@ export const getMe = signedInFn({ method: 'GET', description: "The signed-in per
       staff: staff ? { id: staff.id, name: staff.fullName ?? '', role: staff.role ?? 'Teacher', photo: staff.photo?.[0]?.url ?? null } : null,
       session: get('session') || '2026-2027',
       schoolName: get('schoolName') || 'The Educators',
+      ppsName: get('ppsName') || 'Pre-Primary School',
     };
   },
 );
@@ -32,7 +33,7 @@ export const getStructure = signedInFn({ method: 'GET', description: 'Classes, s
       }),
     ]);
     const countMap = new Map(counts.rows.map(r => [String(r.sid), Number(r.n)]));
-    const classList = classes.records.map(c => ({ id: c.id, name: c.className ?? '', order: c.order ?? 0, monthlyFee: c.monthlyFee ?? 0 }));
+    const classList = classes.records.map(c => ({ id: c.id, name: c.className ?? '', order: c.order ?? 0, monthlyFee: c.monthlyFee ?? 0, level: c.educationalLevel ?? '' }));
     const className = new Map(classList.map(c => [c.id, c.name]));
     return {
       classes: classList,
@@ -44,12 +45,16 @@ export const getStructure = signedInFn({ method: 'GET', description: 'Classes, s
           teacherId: one(s.classTeacher) ?? null,
           label: `${className.get(one(s.class) ?? '') ?? '?'} — ${s.sectionName ?? ''}`,
           strength: countMap.get(s.id) ?? 0,
+          capacity: s.capacity ?? 0,
+          classroom: s.classroom ?? '',
         }))
         .sort((a, b) => a.label.localeCompare(b.label)),
       subjects: subjects.records.map(s => ({ id: s.id, name: s.subjectName ?? '', classId: one(s.class) ?? '', teacherId: one(s.teacher) ?? null })),
       staff: staff.records.map(s => ({
         id: s.id, name: s.fullName ?? '', email: s.email ?? '', phone: s.phone ?? '', role: s.role ?? 'Teacher',
         gender: s.gender ?? '', monthlySalary: s.monthlySalary ?? 0, active: s.active !== false,
+        staffId: s.staffId ?? '', qualification: s.qualification ?? '', specialization: s.specialization ?? '', employmentDate: s.employmentDate ?? null,
+        levels: (s.assignedLevels ?? []) as string[], employmentStatus: (s.employmentStatus ?? 'Active') as 'Active' | 'On Leave' | 'Resigned',
       })),
     };
   },
@@ -68,13 +73,14 @@ export const searchStudents = signedInFn({ method: 'GET', description: 'Quick se
   });
 
 export const saveSettings = signedInFn({ method: 'POST', description: 'Updates the current session and school name' })
-  .validator(z.object({ session: z.string().min(4), schoolName: z.string().min(2) }))
+  .validator(z.object({ session: z.string().min(4), schoolName: z.string().min(2), ppsName: z.string().min(2) }))
   .handler(async ({ data, context }) => {
     await requireRole(context.user, ADMIN);
     await zite.schoolSettings.bulkCreate({
       records: [
         { settingKey: 'session', value: data.session },
         { settingKey: 'schoolName', value: data.schoolName },
+        { settingKey: 'ppsName', value: data.ppsName },
       ],
       matchOn: ['settingKey'],
     });

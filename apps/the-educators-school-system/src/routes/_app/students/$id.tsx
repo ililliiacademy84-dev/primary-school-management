@@ -30,14 +30,14 @@ function Profile() {
   const { data } = useSuspenseQuery(profileQuery(id));
   const { data: st } = useSuspenseQuery(structureQuery);
   const { data: me } = useSuspenseQuery(meQuery);
-  const isOffice = me.staff?.role !== 'Teacher';
+  const isOffice = ['Super Admin', 'Accountant', 'Registrar', 'School Director'].includes(me.staff?.role ?? '');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const qc = useQueryClient();
   const nav = useNavigate();
   const refresh = () => qc.invalidateQueries({ queryKey: ['students'] });
   const status = useMutation({
-    mutationFn: (s: 'Active' | 'Transferred') => setStudentStatus({ data: { id, status: s } }),
+    mutationFn: (s: 'Active' | 'Transferred' | 'Archived') => setStudentStatus({ data: { id, status: s } }),
     onSuccess: () => { toast.success('Status updated'); return refresh(); }, onError: e => toast.error(e.message),
   });
   const del = useMutation({
@@ -73,6 +73,7 @@ function Profile() {
             {s.status === 'Active'
               ? <Button size="sm" variant="outline" onClick={() => status.mutate('Transferred')}><LogOut className="mr-1.5 h-4 w-4" />Transfer out</Button>
               : <Button size="sm" variant="outline" onClick={() => status.mutate('Active')}><RotateCcw className="mr-1.5 h-4 w-4" />Re-activate</Button>}
+            {s.status !== 'Archived' && <Button size="sm" variant="outline" onClick={() => status.mutate('Archived')}>Archive record</Button>}
             <Button size="sm" variant="outline" className="text-destructive" onClick={() => setDeleting(true)}><Trash2 className="mr-1.5 h-4 w-4" />Delete</Button>
           </div>
         )}
@@ -95,7 +96,7 @@ function Profile() {
       </Tabs>
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-w-4xl"><DialogHeader><DialogTitle>Edit student</DialogTitle></DialogHeader>
-          <StudentForm initial={{ fullName: s.fullName, sectionId: s.sectionId, dateOfBirth: s.dateOfBirth, gender: (s.gender as 'Male') || 'Female', guardianName: s.guardianName, guardianPhone: s.guardianPhone, familyCode: s.familyCode, address: s.address, photoUrl: s.photo, feeDiscount: s.feeDiscount }}
+          <StudentForm initial={{ fullName: s.fullName, sectionId: s.sectionId, dateOfBirth: s.dateOfBirth, gender: (s.gender as 'Male') || 'Female', guardianName: s.guardianName, guardianPhone: s.guardianPhone, familyCode: s.familyCode, address: s.address, photoUrl: s.photo, feeDiscount: s.feeDiscount, emergencyName: s.emergencyName, emergencyPhone: s.emergencyPhone, academicYear: s.academicYear }}
             submitLabel="Save changes" pending={update.isPending} onSubmit={v => update.mutate(v)} />
         </DialogContent>
       </Dialog>

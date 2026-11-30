@@ -3,6 +3,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { meQuery } from '../../lib/queries';
 import { AdminDashboard } from '../../components/dashboard/AdminDashboard';
 import { TeacherDashboard } from '../../components/dashboard/TeacherDashboard';
+import { KpiDashboard } from '../../components/dashboard/KpiDashboard';
 
 export const Route = createFileRoute('/_app/')({
   head: () => ({ meta: [{ title: 'Dashboard | The Educators' }] }),
@@ -11,5 +12,8 @@ export const Route = createFileRoute('/_app/')({
 
 function Dashboard() {
   const { data } = useSuspenseQuery(meQuery);
-  return data.staff?.role === 'Teacher' ? <TeacherDashboard /> : <AdminDashboard session={data.session} />;
+  const role = data.staff?.role;
+  if (role === 'Teacher') return <TeacherDashboard />;
+  if (role === 'Super Admin' || role === 'Accountant') return <AdminDashboard session={data.session} />;
+  return <KpiDashboard />;
 }

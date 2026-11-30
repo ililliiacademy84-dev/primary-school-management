@@ -82,6 +82,9 @@
 //   "HomeworkDiarySections" — columns: "homeworkDiaryId", "sectionsId" (joins "Homework Diary" and "Sections")
 //   "HomeworkDiarySubjects" — columns: "homeworkDiaryId", "subjectsId" (joins "Homework Diary" and "Subjects")
 //   "ClassesNotices" — columns: "classesId", "noticesId" (joins "Classes" and "Notices")
+//   "HealthRecordsStudents" — columns: "healthRecordsId", "studentsId" (joins "Health Records" and "Students")
+//   "PlaygroundSchedulesSections" — columns: "playgroundSchedulesId", "sectionsId" (joins "Playground Schedules" and "Sections")
+//   "PlaygroundSchedulesStaff" — columns: "playgroundSchedulesId", "staffId" (joins "Playground Schedules" and "Staff")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -123,6 +126,7 @@ export type ClassesRecordType = {
   admissionInquiries?: string | string[];
   /** Links to notices ("Notices"). "Notices" */
   notices?: string | string[];
+  educationalLevel?: "PPS" | "Daycare" | "KG" | "Grades 1-4" | "Grades 5-8" | string;
 };
 
 /** What you may write when creating or updating a record in the "Classes" table. */
@@ -134,6 +138,7 @@ export type ClassesRecordInput = {
   subjects: string | string[] | null;
   admissionInquiries: string | string[] | null;
   notices: string | string[] | null;
+  educationalLevel: "PPS" | "Daycare" | "KG" | "Grades 1-4" | "Grades 5-8" | string | null;
 };
 
 /** A record in the "Staff" table, as it is read back. */
@@ -143,7 +148,7 @@ export type StaffRecordType = {
   fullName?: string;
   email?: string;
   phone?: string;
-  role?: "Super Admin" | "Accountant" | "Teacher" | string;
+  role?: "Super Admin" | "Accountant" | "Teacher" | "School Director" | "Registrar" | "Health Officer" | "Report Officer" | "EMIS Officer" | string;
   gender?: "Male" | "Female" | string;
   /** "Monthly Salary". Value is a raw number; display as currency with symbol "$", 2 decimal places, format: local (e.g. 1,000,000.50) */
   monthlySalary?: number;
@@ -155,6 +160,15 @@ export type StaffRecordType = {
   subjects?: string | string[];
   /** Links to staffAttendance ("Staff Attendance"). "Staff Attendance" */
   staffAttendance?: string | string[];
+  staffId?: string;
+  qualification?: string;
+  specialization?: string;
+  /** "Employment Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  employmentDate?: string;
+  assignedLevels?: ("PPS" | "Daycare" | "KG" | "Grades 1-4" | "Grades 5-8" | string)[];
+  employmentStatus?: "Active" | "On Leave" | "Resigned" | string;
+  /** Links to playgroundSchedules ("Playground Schedules"). "Playground Schedules" */
+  playgroundSchedules?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Staff" table. */
@@ -162,7 +176,7 @@ export type StaffRecordInput = {
   fullName: string | null;
   email: string | null;
   phone: string | null;
-  role: "Super Admin" | "Accountant" | "Teacher" | string | null;
+  role: "Super Admin" | "Accountant" | "Teacher" | "School Director" | "Registrar" | "Health Officer" | "Report Officer" | "EMIS Officer" | string | null;
   gender: "Male" | "Female" | string | null;
   monthlySalary: string | number | null;
   photo: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
@@ -170,6 +184,13 @@ export type StaffRecordInput = {
   sections: string | string[] | null;
   subjects: string | string[] | null;
   staffAttendance: string | string[] | null;
+  staffId: string | null;
+  qualification: string | null;
+  specialization: string | null;
+  employmentDate: string | Date | null;
+  assignedLevels: "PPS" | "Daycare" | "KG" | "Grades 1-4" | "Grades 5-8" | string | ("PPS" | "Daycare" | "KG" | "Grades 1-4" | "Grades 5-8" | string)[] | null;
+  employmentStatus: "Active" | "On Leave" | "Resigned" | string | null;
+  playgroundSchedules: string | string[] | null;
 };
 
 /** A record in the "Sections" table, as it is read back. */
@@ -187,6 +208,11 @@ export type SectionsRecordType = {
   studentAttendance?: string | string[];
   /** Links to homeworkDiary ("Homework Diary"). "Homework Diary" */
   homeworkDiary?: string | string[];
+  /** "Capacity". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  capacity?: number;
+  classroom?: string;
+  /** Links to playgroundSchedules ("Playground Schedules"). "Playground Schedules" */
+  playgroundSchedules?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Sections" table. */
@@ -197,6 +223,9 @@ export type SectionsRecordInput = {
   students: string | string[] | null;
   studentAttendance: string | string[] | null;
   homeworkDiary: string | string[] | null;
+  capacity: string | number | null;
+  classroom: string | null;
+  playgroundSchedules: string | string[] | null;
 };
 
 /** A record in the "Subjects" table, as it is read back. */
@@ -244,7 +273,7 @@ export type StudentsRecordType = {
   admissionDate?: string;
   /** "Fee Discount". Value is a raw number; display as currency with symbol "$", 2 decimal places, format: local (e.g. 1,000,000.50) */
   feeDiscount?: number;
-  status?: "Active" | "Transferred" | "Graduated" | string;
+  status?: "Active" | "Transferred" | "Graduated" | "Archived" | string;
   /** Links to studentAttendance ("Student Attendance"). "Student Attendance" */
   studentAttendance?: string | string[];
   /** Links to feeInvoices ("Fee Invoices"). "Fee Invoices" */
@@ -253,6 +282,11 @@ export type StudentsRecordType = {
   marks?: string | string[];
   /** "Transfer Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
   transferDate?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  academicYear?: string;
+  /** Links to healthRecords ("Health Records"). "Health Records" */
+  healthRecords?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Students" table. */
@@ -268,11 +302,15 @@ export type StudentsRecordInput = {
   photo: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
   admissionDate: string | Date | null;
   feeDiscount: string | number | null;
-  status: "Active" | "Transferred" | "Graduated" | string | null;
+  status: "Active" | "Transferred" | "Graduated" | "Archived" | string | null;
   studentAttendance: string | string[] | null;
   feeInvoices: string | string[] | null;
   marks: string | string[] | null;
   transferDate: string | Date | null;
+  emergencyContactName: string | null;
+  emergencyContactPhone: string | null;
+  academicYear: string | null;
+  healthRecords: string | string[] | null;
 };
 
 /** A record in the "Admission Inquiries" table, as it is read back. */
@@ -561,6 +599,168 @@ export type SchoolSettingsRecordInput = {
   value: string | null;
 };
 
+/** A record in the "Academic Years" table, as it is read back. */
+export type AcademicYearsRecordType = {
+  id: string;
+  /** Primary field. "Year Name" */
+  yearName?: string;
+  /** "Start Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  startDate?: string;
+  /** "End Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  endDate?: string;
+  isCurrent?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "Academic Years" table. */
+export type AcademicYearsRecordInput = {
+  yearName: string | null;
+  startDate: string | Date | null;
+  endDate: string | Date | null;
+  isCurrent: string | boolean | null;
+};
+
+/** A record in the "Health Records" table, as it is read back. */
+export type HealthRecordsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  /** Links to students ("Students"). "Student" */
+  student?: string | string[];
+  recordType?: "Condition" | "Allergy" | "Medical History" | "Examination" | "Incident" | string;
+  /** "Record Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  recordDate?: string;
+  severity?: "Low" | "Medium" | "High" | string;
+  details?: string;
+  actionTaken?: string;
+  /** "Follow Up Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  followUpDate?: string;
+  followUpDone?: boolean;
+  healthStatus?: "Healthy" | "Under Observation" | "Under Treatment" | "Recovered" | string;
+  /** Read-only. "Recorded By" */
+  recordedBy?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Health Records" table. */
+export type HealthRecordsRecordInput = {
+  title: string | null;
+  student: string | string[] | null;
+  recordType: "Condition" | "Allergy" | "Medical History" | "Examination" | "Incident" | string | null;
+  recordDate: string | Date | null;
+  severity: "Low" | "Medium" | "High" | string | null;
+  details: string | null;
+  actionTaken: string | null;
+  followUpDate: string | Date | null;
+  followUpDone: string | boolean | null;
+  healthStatus: "Healthy" | "Under Observation" | "Under Treatment" | "Recovered" | string | null;
+};
+
+/** A record in the "Playground Schedules" table, as it is read back. */
+export type PlaygroundSchedulesRecordType = {
+  id: string;
+  /** Primary field. "Activity" */
+  activity?: string;
+  /** "Activity Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  activityDate?: string;
+  startTime?: string;
+  endTime?: string;
+  /** Links to sections ("Sections"). "Section" */
+  section?: string | string[];
+  /** Links to staff ("Staff"). "Supervisor" */
+  supervisor?: string | string[];
+  description?: string;
+  status?: "Scheduled" | "Completed" | "Cancelled" | string;
+  /** "Participants". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  participants?: number;
+  incidentNotes?: string;
+};
+
+/** What you may write when creating or updating a record in the "Playground Schedules" table. */
+export type PlaygroundSchedulesRecordInput = {
+  activity: string | null;
+  activityDate: string | Date | null;
+  startTime: string | null;
+  endTime: string | null;
+  section: string | string[] | null;
+  supervisor: string | string[] | null;
+  description: string | null;
+  status: "Scheduled" | "Completed" | "Cancelled" | string | null;
+  participants: string | number | null;
+  incidentNotes: string | null;
+};
+
+/** A record in the "Notifications" table, as it is read back. */
+export type NotificationsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  message?: string;
+  category?: "Registration" | "Attendance" | "Health" | "Playground" | "Announcement" | string;
+  roles?: ("Super Admin" | "School Director" | "Registrar" | "Teacher" | "Health Officer" | "Report Officer" | "EMIS Officer" | "Accountant" | string)[];
+  link?: string;
+  readBy?: string | string[];
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Notifications" table. */
+export type NotificationsRecordInput = {
+  title: string | null;
+  message: string | null;
+  category: "Registration" | "Attendance" | "Health" | "Playground" | "Announcement" | string | null;
+  roles: "Super Admin" | "School Director" | "Registrar" | "Teacher" | "Health Officer" | "Report Officer" | "EMIS Officer" | "Accountant" | string | ("Super Admin" | "School Director" | "Registrar" | "Teacher" | "Health Officer" | "Report Officer" | "EMIS Officer" | "Accountant" | string)[] | null;
+  link: string | null;
+  readBy: string | string[] | null;
+};
+
+/** A record in the "EMIS Sync Logs" table, as it is read back. */
+export type EmisSyncLogsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  kind?: "Validation" | "Export" | "Import" | string;
+  status?: "Success" | "Warning" | "Failed" | string;
+  /** "Record Count". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  recordCount?: number;
+  errors?: string;
+  /** Read-only. "Run By" */
+  runBy?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "EMIS Sync Logs" table. */
+export type EmisSyncLogsRecordInput = {
+  title: string | null;
+  kind: "Validation" | "Export" | "Import" | string | null;
+  status: "Success" | "Warning" | "Failed" | string | null;
+  recordCount: string | number | null;
+  errors: string | null;
+};
+
+/** A record in the "Audit Logs" table, as it is read back. */
+export type AuditLogsRecordType = {
+  id: string;
+  /** Primary field. "Action" */
+  action?: string;
+  entity?: string;
+  entityId?: string;
+  details?: string;
+  actorEmail?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Audit Logs" table. */
+export type AuditLogsRecordInput = {
+  action: string | null;
+  entity: string | null;
+  entityId: string | null;
+  details: string | null;
+  actorEmail: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -589,6 +789,12 @@ export const zite = {
   notices: createTableClient<NoticesRecordType, NoticesRecordInput>('Notices'), // "Notices"
   gradeScale: createTableClient<GradeScaleRecordType, GradeScaleRecordInput>('GradeScale'), // "Grade Scale"
   schoolSettings: createTableClient<SchoolSettingsRecordType, SchoolSettingsRecordInput>('SchoolSettings'), // "School Settings"
+  academicYears: createTableClient<AcademicYearsRecordType, AcademicYearsRecordInput>('AcademicYears'), // "Academic Years"
+  healthRecords: createTableClient<HealthRecordsRecordType, HealthRecordsRecordInput>('HealthRecords'), // "Health Records"
+  playgroundSchedules: createTableClient<PlaygroundSchedulesRecordType, PlaygroundSchedulesRecordInput>('PlaygroundSchedules'), // "Playground Schedules"
+  notifications: createTableClient<NotificationsRecordType, NotificationsRecordInput>('Notifications'), // "Notifications"
+  emisSyncLogs: createTableClient<EmisSyncLogsRecordType, EmisSyncLogsRecordInput>('EmisSyncLogs'), // "EMIS Sync Logs"
+  auditLogs: createTableClient<AuditLogsRecordType, AuditLogsRecordInput>('AuditLogs'), // "Audit Logs"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

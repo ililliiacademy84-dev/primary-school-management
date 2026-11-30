@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import type { ZiteRouterContext } from 'zitejs/start';
 import { Toaster } from '@project/components/ui/sonner';
 import appCss from '../index.css?url';
+import '../i18n';
 
 export const Route = createRootRouteWithContext<ZiteRouterContext>()({
   head: () => ({

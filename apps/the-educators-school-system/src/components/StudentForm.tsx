@@ -23,7 +23,7 @@ const schema = z.object({
 
 export const emptyStudent: StudentInput = {
   fullName: '', sectionId: '', dateOfBirth: null, gender: 'Female', guardianName: '', guardianPhone: '',
-  familyCode: '', address: '', photoUrl: null, feeDiscount: 0,
+  familyCode: '', address: '', photoUrl: null, feeDiscount: 0, emergencyName: '', emergencyPhone: '', academicYear: '',
 };
 
 export function StudentForm({ initial, submitLabel, pending, onSubmit }: { initial: StudentInput; submitLabel: string; pending: boolean; onSubmit: (v: StudentInput) => void }) {
@@ -77,6 +77,9 @@ export function StudentForm({ initial, submitLabel, pending, onSubmit }: { initi
         {F({ k: 'guardianPhone', label: 'Guardian phone', children: <Input value={v.guardianPhone} onChange={e => set('guardianPhone', e.target.value)} placeholder="+254 712 345 678" /> })}
         {F({ k: 'familyCode', label: 'Family code (siblings share one)', children: <Input value={v.familyCode} onChange={e => set('familyCode', e.target.value)} placeholder="FAM-120" /> })}
         {F({ k: 'feeDiscount', label: `Monthly discount${fee != null ? ` (class fee ${fee.toLocaleString()})` : ''}`, children: <Input type="number" min={0} value={v.feeDiscount} onChange={e => set('feeDiscount', Number(e.target.value) || 0)} /> })}
+        {F({ k: 'emergencyName', label: 'Emergency contact name', children: <Input value={v.emergencyName} onChange={e => set('emergencyName', e.target.value)} /> })}
+        {F({ k: 'emergencyPhone', label: 'Emergency contact phone', children: <Input value={v.emergencyPhone} onChange={e => set('emergencyPhone', e.target.value)} /> })}
+        {F({ k: 'academicYear', label: 'Academic year', children: <Input value={v.academicYear} onChange={e => set('academicYear', e.target.value)} placeholder="2026-2027" /> })}
         <div className="sm:col-span-2 lg:col-span-3">{F({ k: 'address', label: 'Address', children: <Textarea rows={2} value={v.address} onChange={e => set('address', e.target.value)} /> })}</div>
         <div className="flex justify-end sm:col-span-2 lg:col-span-3">
           <Button onClick={submit} disabled={pending || isUploading}>{pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{submitLabel}</Button>
