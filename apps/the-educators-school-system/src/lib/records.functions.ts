@@ -68,13 +68,15 @@ export const deleteModule = signedInFn({ method: 'POST', description: 'Deletes a
 export const getLookups = signedInFn({ method: 'GET', description: 'Names of staff, students, classes, exams, routes and campuses for pickers' }).handler(async ({ context }) => {
   await requireRole(context.user, ALL);
   const q = (sql: string) => zite.sql({ query: sql }).then(r => r.rows.map(x => ({ id: String(x.id), label: String(x.label ?? '') })));
-  const [staff, students, classes, exams, routes, campuses] = await Promise.all([
+  const [staff, students, classes, exams, routes, campuses, groups, templates] = await Promise.all([
     q(`SELECT id, "fullName" AS label FROM "Staff" ORDER BY 2`),
     q(`SELECT id, "fullName" || ' #' || "admissionNumber" AS label FROM "Students" WHERE "status"='Active' ORDER BY 2 LIMIT 3000`),
     q(`SELECT id, "className" AS label FROM "Classes" ORDER BY "order"`),
     q(`SELECT id, "examName" AS label FROM "Exams" ORDER BY "startDate" DESC NULLS LAST`),
     q(`SELECT id, "routeName" AS label FROM "TransportRoutes" ORDER BY 2`),
     q(`SELECT id, "campusName" AS label FROM "Campuses" ORDER BY 2`),
+    q(`SELECT id, "groupName" AS label FROM "StudentGroups" ORDER BY 2`),
+    q(`SELECT id, "templateName" AS label FROM "CertificateTemplates" ORDER BY 2`),
   ]);
-  return { staff, students, classes, exams, routes, campuses };
+  return { staff, students, classes, exams, routes, campuses, groups, templates };
 });

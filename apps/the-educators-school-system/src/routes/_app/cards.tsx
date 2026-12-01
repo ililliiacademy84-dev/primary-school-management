@@ -114,9 +114,10 @@ function Cards() {
     <div className="space-y-4">
       <PageHeader title="ID Cards & Certificates" icon={IdCard} />
       <Tabs defaultValue="cards">
-        <TabsList className="no-print mb-4"><TabsTrigger value="cards">ID card printing</TabsTrigger><TabsTrigger value="certs">Certificates</TabsTrigger></TabsList>
+        <TabsList className="no-print mb-4"><TabsTrigger value="cards">ID card printing</TabsTrigger><TabsTrigger value="certs">Certificates</TabsTrigger><TabsTrigger value="issued">Issued to students (portal)</TabsTrigger></TabsList>
         <TabsContent value="cards"><IdCards /></TabsContent>
         <TabsContent value="certs"><Certificates /></TabsContent>
+        <TabsContent value="issued"><ModuleManager module="issuedCerts" canEdit /></TabsContent>
       </Tabs>
     </div>
   );

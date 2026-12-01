@@ -15,3 +15,6 @@ The system now also covers the wider student support work of a primary school: e
 
 ## Full feature-list expansion
 Added from the school's feature list: timetables (class, exam, test), admit cards and mark sheets (per exam or final), leave management, parent complaints and public messages, salary and loan management, family fee calculator, family wallet/credit, bulk payment, custom and transport fees, ID cards and certificates, study materials, online class links and quizzes, stock and point of sale, transport routes, multiple campuses, and a messaging centre for SMS, WhatsApp, Telegram, email and in-app notifications. Outside messages are queued until the school connects a provider.
+
+## Student Portal
+Students whose email is saved on their student record can sign in to their own portal: profile and exam results, announcements, their group, tasks and project submissions, grade breakdown, online exams, attendance (QR check-in + calendar), class yearbook and certificates. Teachers manage tasks, projects, groups, grading and live QR attendance under "Tasks, Projects & QR Attendance".

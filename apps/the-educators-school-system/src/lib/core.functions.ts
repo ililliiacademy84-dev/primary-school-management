@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
-import { getStaffFor, requireRole, ADMIN, ALL } from './access.server';
+import { getStaffFor, getStudentFor, requireRole, ADMIN, ALL } from './access.server';
 import { one } from './util';
 
 export const getMe = signedInFn({ method: 'GET', description: "The signed-in person's staff profile and role" }).handler(
@@ -11,7 +11,9 @@ export const getMe = signedInFn({ method: 'GET', description: "The signed-in per
       zite.schoolSettings.findAll({ limit: 50 }),
     ]);
     const get = (k: string) => settings.records.find(r => r.settingKey === k)?.value ?? '';
+    const student = staff ? null : await getStudentFor(context.user);
     return {
+      student: student ? { id: student.id, name: student.fullName ?? '', photo: student.photo?.[0]?.url ?? null } : null,
       staff: staff ? { id: staff.id, name: staff.fullName ?? '', role: staff.role ?? 'Teacher', photo: staff.photo?.[0]?.url ?? null } : null,
       session: get('session') || '2026-2027',
       schoolName: get('schoolName') || 'The Educators',

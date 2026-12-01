@@ -23,7 +23,7 @@ const schema = z.object({
 
 export const emptyStudent: StudentInput = {
   fullName: '', sectionId: '', dateOfBirth: null, gender: 'Female', guardianName: '', guardianPhone: '',
-  familyCode: '', address: '', photoUrl: null, feeDiscount: 0, emergencyName: '', emergencyPhone: '', academicYear: '',
+  familyCode: '', address: '', photoUrl: null, feeDiscount: 0, emergencyName: '', emergencyPhone: '', academicYear: '', studentEmail: '',
 };
 
 export function StudentForm({ initial, submitLabel, pending, onSubmit }: { initial: StudentInput; submitLabel: string; pending: boolean; onSubmit: (v: StudentInput) => void }) {
@@ -75,6 +75,7 @@ export function StudentForm({ initial, submitLabel, pending, onSubmit }: { initi
         ) })}
         {F({ k: 'guardianName', label: 'Guardian name', children: <Input value={v.guardianName} onChange={e => set('guardianName', e.target.value)} placeholder="Grace Otieno" /> })}
         {F({ k: 'guardianPhone', label: 'Guardian phone', children: <Input value={v.guardianPhone} onChange={e => set('guardianPhone', e.target.value)} placeholder="+254 712 345 678" /> })}
+        {F({ k: 'studentEmail', label: 'Student portal email (for sign-in)', children: <Input type="email" value={v.studentEmail ?? ''} onChange={e => set('studentEmail', e.target.value)} placeholder="student@example.com" /> })}
         {F({ k: 'familyCode', label: 'Family code (siblings share one)', children: <Input value={v.familyCode} onChange={e => set('familyCode', e.target.value)} placeholder="FAM-120" /> })}
         {F({ k: 'feeDiscount', label: `Monthly discount${fee != null ? ` (class fee ${fee.toLocaleString()})` : ''}`, children: <Input type="number" min={0} value={v.feeDiscount} onChange={e => set('feeDiscount', Number(e.target.value) || 0)} /> })}
         {F({ k: 'emergencyName', label: 'Emergency contact name', children: <Input value={v.emergencyName} onChange={e => set('emergencyName', e.target.value)} /> })}

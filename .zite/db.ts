@@ -71,6 +71,7 @@
 //   "SectionsStudents" — columns: "sectionsId", "studentsId" (joins "Sections" and "Students")
 //   "StudentsTransportRoutes" — columns: "studentsId", "transportRoutesId" (joins "Students" and "Transport Routes")
 //   "CampusesStudents" — columns: "campusesId", "studentsId" (joins "Campuses" and "Students")
+//   "StudentGroupsStudents" — columns: "studentGroupsId", "studentsId" (joins "Student Groups" and "Students")
 //   "AdmissionInquiriesClasses" — columns: "admissionInquiriesId", "classesId" (joins "Admission Inquiries" and "Classes")
 //   "StudentAttendanceStudents" — columns: "studentAttendanceId", "studentsId" (joins "Student Attendance" and "Students")
 //   "SectionsStudentAttendance" — columns: "sectionsId", "studentAttendanceId" (joins "Sections" and "Student Attendance")
@@ -98,6 +99,19 @@
 //   "ClassesOnlineClasses" — columns: "classesId", "onlineClassesId" (joins "Classes" and "Online Classes")
 //   "OnlineClassesStaff" — columns: "onlineClassesId", "staffId" (joins "Online Classes" and "Staff")
 //   "ClassesQuizzes" — columns: "classesId", "quizzesId" (joins "Classes" and "Quizzes")
+//   "ClassesStudentGroups" — columns: "classesId", "studentGroupsId" (joins "Classes" and "Student Groups")
+//   "StaffStudentGroups" — columns: "staffId", "studentGroupsId" (joins "Staff" and "Student Groups")
+//   "AssignmentsClasses" — columns: "assignmentsId", "classesId" (joins "Assignments" and "Classes")
+//   "AssignmentsStudentGroups" — columns: "assignmentsId", "studentGroupsId" (joins "Assignments" and "Student Groups")
+//   "AssignmentsStaff" — columns: "assignmentsId", "staffId" (joins "Assignments" and "Staff")
+//   "AssignmentsSubmissions" — columns: "assignmentsId", "submissionsId" (joins "Assignments" and "Submissions")
+//   "StudentsSubmissions" — columns: "studentsId", "submissionsId" (joins "Students" and "Submissions")
+//   "QuizAttemptsQuizzes" — columns: "quizAttemptsId", "quizzesId" (joins "Quiz Attempts" and "Quizzes")
+//   "QuizAttemptsStudents" — columns: "quizAttemptsId", "studentsId" (joins "Quiz Attempts" and "Students")
+//   "AttendanceSessionsClasses" — columns: "attendanceSessionsId", "classesId" (joins "Attendance Sessions" and "Classes")
+//   "AttendanceSessionsStaff" — columns: "attendanceSessionsId", "staffId" (joins "Attendance Sessions" and "Staff")
+//   "IssuedCertificatesStudents" — columns: "issuedCertificatesId", "studentsId" (joins "Issued Certificates" and "Students")
+//   "CertificateTemplatesIssuedCertificates" — columns: "certificateTemplatesId", "issuedCertificatesId" (joins "Certificate Templates" and "Issued Certificates")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -148,6 +162,12 @@ export type ClassesRecordType = {
   onlineClasses?: string | string[];
   /** Links to quizzes ("Quizzes"). "Quizzes" */
   quizzes?: string | string[];
+  /** Links to studentGroups ("Student Groups"). "Student Groups" */
+  studentGroups?: string | string[];
+  /** Links to assignments ("Assignments"). "Assignments" */
+  assignments?: string | string[];
+  /** Links to attendanceSessions ("Attendance Sessions"). "Attendance Sessions" */
+  attendanceSessions?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Classes" table. */
@@ -164,6 +184,9 @@ export type ClassesRecordInput = {
   studyMaterials: string | string[] | null;
   onlineClasses: string | string[] | null;
   quizzes: string | string[] | null;
+  studentGroups: string | string[] | null;
+  assignments: string | string[] | null;
+  attendanceSessions: string | string[] | null;
 };
 
 /** A record in the "Staff" table, as it is read back. */
@@ -204,6 +227,12 @@ export type StaffRecordType = {
   staffLoans?: string | string[];
   /** Links to onlineClasses ("Online Classes"). "Online Classes" */
   onlineClasses?: string | string[];
+  /** Links to studentGroups ("Student Groups"). "Student Groups" */
+  studentGroups?: string | string[];
+  /** Links to assignments ("Assignments"). "Assignments" */
+  assignments?: string | string[];
+  /** Links to attendanceSessions ("Attendance Sessions"). "Attendance Sessions" */
+  attendanceSessions?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Staff" table. */
@@ -231,6 +260,9 @@ export type StaffRecordInput = {
   salaries: string | string[] | null;
   staffLoans: string | string[] | null;
   onlineClasses: string | string[] | null;
+  studentGroups: string | string[] | null;
+  assignments: string | string[] | null;
+  attendanceSessions: string | string[] | null;
 };
 
 /** A record in the "Sections" table, as it is read back. */
@@ -333,6 +365,16 @@ export type StudentsRecordType = {
   campus?: string | string[];
   /** Links to leaveRequests ("Leave Requests"). "Leave Requests" */
   leaveRequests?: string | string[];
+  studentEmail?: string;
+  yearbookQuote?: string;
+  /** Links to studentGroups ("Student Groups"). "Student Group" */
+  studentGroup?: string | string[];
+  /** Links to submissions ("Submissions"). "Submissions" */
+  submissions?: string | string[];
+  /** Links to quizAttempts ("Quiz Attempts"). "Quiz Attempts" */
+  quizAttempts?: string | string[];
+  /** Links to issuedCertificates ("Issued Certificates"). "Issued Certificates" */
+  issuedCertificates?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Students" table. */
@@ -360,6 +402,12 @@ export type StudentsRecordInput = {
   transportRoute: string | string[] | null;
   campus: string | string[] | null;
   leaveRequests: string | string[] | null;
+  studentEmail: string | null;
+  yearbookQuote: string | null;
+  studentGroup: string | string[] | null;
+  submissions: string | string[] | null;
+  quizAttempts: string | string[] | null;
+  issuedCertificates: string | string[] | null;
 };
 
 /** A record in the "Admission Inquiries" table, as it is read back. */
@@ -1046,6 +1094,8 @@ export type CertificateTemplatesRecordType = {
   for?: "Student" | "Staff" | string;
   heading?: string;
   body?: string;
+  /** Links to issuedCertificates ("Issued Certificates"). "Issued Certificates" */
+  issuedCertificates?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Certificate Templates" table. */
@@ -1054,6 +1104,7 @@ export type CertificateTemplatesRecordInput = {
   for: "Student" | "Staff" | string | null;
   heading: string | null;
   body: string | null;
+  issuedCertificates: string | string[] | null;
 };
 
 /** A record in the "Study Materials" table, as it is read back. */
@@ -1117,6 +1168,14 @@ export type QuizzesRecordType = {
   questions?: string;
   /** "Quiz Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
   quizDate?: string;
+  examKind?: "Quiz" | "Mid Exam" | "Final Exam" | string;
+  /** "Duration Minutes". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  durationMinutes?: number;
+  /** "Points". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  points?: number;
+  examStatus?: "Draft" | "Open" | "Closed" | string;
+  /** Links to quizAttempts ("Quiz Attempts"). "Quiz Attempts" */
+  quizAttempts?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Quizzes" table. */
@@ -1126,6 +1185,11 @@ export type QuizzesRecordInput = {
   subjectName: string | null;
   questions: string | null;
   quizDate: string | Date | null;
+  examKind: "Quiz" | "Mid Exam" | "Final Exam" | string | null;
+  durationMinutes: string | number | null;
+  points: string | number | null;
+  examStatus: "Draft" | "Open" | "Closed" | string | null;
+  quizAttempts: string | string[] | null;
 };
 
 /** A record in the "Products" table, as it is read back. */
@@ -1215,6 +1279,189 @@ export type OutboxMessagesRecordInput = {
   status: "Queued" | "Sent" | "Failed" | string | null;
 };
 
+/** A record in the "Student Groups" table, as it is read back. */
+export type StudentGroupsRecordType = {
+  id: string;
+  /** Primary field. "Group Name" */
+  groupName?: string;
+  /** Links to classes ("Classes"). "Class" */
+  class?: string | string[];
+  /** Links to staff ("Staff"). "Mentor" */
+  mentor?: string | string[];
+  department?: string;
+  description?: string;
+  /** Links to students ("Students"). "Students" */
+  students?: string | string[];
+  /** Links to assignments ("Assignments"). "Assignments" */
+  assignments?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Student Groups" table. */
+export type StudentGroupsRecordInput = {
+  groupName: string | null;
+  class: string | string[] | null;
+  mentor: string | string[] | null;
+  department: string | null;
+  description: string | null;
+  students: string | string[] | null;
+  assignments: string | string[] | null;
+};
+
+/** A record in the "Assignments" table, as it is read back. */
+export type AssignmentsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  kind?: "Task" | "Project" | string;
+  /** Links to classes ("Classes"). "Class" */
+  class?: string | string[];
+  /** Links to studentGroups ("Student Groups"). "Group" */
+  group?: string | string[];
+  subjectName?: string;
+  description?: string;
+  /** "Max Score". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  maxScore?: number;
+  /** "Due Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  dueDate?: string;
+  attachment?: ZiteAttachment[];
+  /** Links to staff ("Staff"). "Assigned By" */
+  assignedBy?: string | string[];
+  submissionStatus?: "Open" | "Closed" | string;
+  /** Links to submissions ("Submissions"). "Submissions" */
+  submissions?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Assignments" table. */
+export type AssignmentsRecordInput = {
+  title: string | null;
+  kind: "Task" | "Project" | string | null;
+  class: string | string[] | null;
+  group: string | string[] | null;
+  subjectName: string | null;
+  description: string | null;
+  maxScore: string | number | null;
+  dueDate: string | Date | null;
+  attachment: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  assignedBy: string | string[] | null;
+  submissionStatus: "Open" | "Closed" | string | null;
+  submissions: string | string[] | null;
+};
+
+/** A record in the "Submissions" table, as it is read back. */
+export type SubmissionsRecordType = {
+  id: string;
+  /** Primary field. "Submission Title" */
+  submissionTitle?: string;
+  /** Links to assignments ("Assignments"). "Assignment" */
+  assignment?: string | string[];
+  /** Links to students ("Students"). "Student" */
+  student?: string | string[];
+  answer?: string;
+  link?: string;
+  files?: ZiteAttachment[];
+  status?: "Submitted" | "Accepted" | "Graded" | "Returned" | string;
+  /** "Score". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  score?: number;
+  grade?: string;
+  feedback?: string;
+  /** Read-only. "Submitted At". Auto-set when record was created (ISO 8601) */
+  submittedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Submissions" table. */
+export type SubmissionsRecordInput = {
+  submissionTitle: string | null;
+  assignment: string | string[] | null;
+  student: string | string[] | null;
+  answer: string | null;
+  link: string | null;
+  files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  status: "Submitted" | "Accepted" | "Graded" | "Returned" | string | null;
+  score: string | number | null;
+  grade: string | null;
+  feedback: string | null;
+};
+
+/** A record in the "Quiz Attempts" table, as it is read back. */
+export type QuizAttemptsRecordType = {
+  id: string;
+  /** Primary field. "Attempt Title" */
+  attemptTitle?: string;
+  /** Links to quizzes ("Quizzes"). "Quiz" */
+  quiz?: string | string[];
+  /** Links to students ("Students"). "Student" */
+  student?: string | string[];
+  answers?: string;
+  /** "Score". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  score?: number;
+  /** "Max Score". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  maxScore?: number;
+  /** Read-only. "Submitted At". Auto-set when record was created (ISO 8601) */
+  submittedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Quiz Attempts" table. */
+export type QuizAttemptsRecordInput = {
+  attemptTitle: string | null;
+  quiz: string | string[] | null;
+  student: string | string[] | null;
+  answers: string | null;
+  score: string | number | null;
+  maxScore: string | number | null;
+};
+
+/** A record in the "Attendance Sessions" table, as it is read back. */
+export type AttendanceSessionsRecordType = {
+  id: string;
+  /** Primary field. "Session Title" */
+  sessionTitle?: string;
+  /** Links to classes ("Classes"). "Class" */
+  class?: string | string[];
+  /** "Session Date". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  sessionDate?: string;
+  /** "Opens At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  opensAt?: string;
+  /** "Closes At". Date+time field (ISO 8601 timestamp), null when unset, date: "local" format, time: 12h */
+  closesAt?: string;
+  secret?: string;
+  /** Links to staff ("Staff"). "Started By" */
+  startedBy?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Attendance Sessions" table. */
+export type AttendanceSessionsRecordInput = {
+  sessionTitle: string | null;
+  class: string | string[] | null;
+  sessionDate: string | Date | null;
+  opensAt: string | Date | null;
+  closesAt: string | Date | null;
+  secret: string | null;
+  startedBy: string | string[] | null;
+};
+
+/** A record in the "Issued Certificates" table, as it is read back. */
+export type IssuedCertificatesRecordType = {
+  id: string;
+  /** Primary field. "Certificate Title" */
+  certificateTitle?: string;
+  /** Links to students ("Students"). "Student" */
+  student?: string | string[];
+  /** Links to certificateTemplates ("Certificate Templates"). "Template" */
+  template?: string | string[];
+  /** "Issued On". Date-only field (YYYY-MM-DD string), null when unset, display as "local" format */
+  issuedOn?: string;
+  notes?: string;
+};
+
+/** What you may write when creating or updating a record in the "Issued Certificates" table. */
+export type IssuedCertificatesRecordInput = {
+  certificateTitle: string | null;
+  student: string | string[] | null;
+  template: string | string[] | null;
+  issuedOn: string | Date | null;
+  notes: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -1265,6 +1512,12 @@ export const zite = {
   sales: createTableClient<SalesRecordType, SalesRecordInput>('Sales'), // "Sales"
   messageTemplates: createTableClient<MessageTemplatesRecordType, MessageTemplatesRecordInput>('MessageTemplates'), // "Message Templates"
   outboxMessages: createTableClient<OutboxMessagesRecordType, OutboxMessagesRecordInput>('OutboxMessages'), // "Outbox Messages"
+  studentGroups: createTableClient<StudentGroupsRecordType, StudentGroupsRecordInput>('StudentGroups'), // "Student Groups"
+  assignments: createTableClient<AssignmentsRecordType, AssignmentsRecordInput>('Assignments'), // "Assignments"
+  submissions: createTableClient<SubmissionsRecordType, SubmissionsRecordInput>('Submissions'), // "Submissions"
+  quizAttempts: createTableClient<QuizAttemptsRecordType, QuizAttemptsRecordInput>('QuizAttempts'), // "Quiz Attempts"
+  attendanceSessions: createTableClient<AttendanceSessionsRecordType, AttendanceSessionsRecordInput>('AttendanceSessions'), // "Attendance Sessions"
+  issuedCertificates: createTableClient<IssuedCertificatesRecordType, IssuedCertificatesRecordInput>('IssuedCertificates'), // "Issued Certificates"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

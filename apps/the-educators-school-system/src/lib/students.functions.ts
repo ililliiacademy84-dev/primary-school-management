@@ -18,6 +18,7 @@ const studentInput = z.object({
   emergencyName: z.string().optional().default(''),
   emergencyPhone: z.string().optional().default(''),
   academicYear: z.string().optional().default(''),
+  studentEmail: z.string().optional().default(''),
 });
 export type StudentInput = z.infer<typeof studentInput>;
 
@@ -34,6 +35,7 @@ const toRecord = (d: StudentInput) => ({
   emergencyContactName: d.emergencyName || null,
   emergencyContactPhone: d.emergencyPhone || null,
   academicYear: d.academicYear || null,
+  studentEmail: d.studentEmail ? d.studentEmail.trim().toLowerCase() : null,
   ...(d.photoUrl !== undefined ? { photo: d.photoUrl ? [d.photoUrl] : [] } : {}),
 });
 
@@ -46,6 +48,7 @@ const view = (s: Awaited<ReturnType<typeof zite.students.findOne>> & {}) => ({
   gender: s.gender ?? '',
   guardianName: s.guardianName ?? '',
   guardianPhone: s.guardianPhone ?? '',
+  studentEmail: s.studentEmail ?? '',
   familyCode: s.familyCode ?? '',
   address: s.address ?? '',
   photo: s.photo?.[0]?.url ?? null,

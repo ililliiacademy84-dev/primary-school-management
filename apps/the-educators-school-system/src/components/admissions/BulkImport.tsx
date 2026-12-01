@@ -41,7 +41,7 @@ export function BulkImport() {
       const sec = st.sections.find(s => s.classId === cls?.id && s.name.toLowerCase() === (c[2] || 'A').toLowerCase());
       const gender = (c[3] ?? '').toLowerCase().startsWith('m') ? 'Male' : 'Female';
       const dob = /^\d{4}-\d{2}-\d{2}$/.test(c[4] ?? '') ? c[4] : null;
-      const input: StudentInput = { fullName: c[0] ?? '', sectionId: sec?.id ?? '', gender, dateOfBirth: dob, guardianName: c[5] ?? '', guardianPhone: c[6] ?? '', familyCode: c[7] ?? '', address: '', feeDiscount: 0, emergencyName: '', emergencyPhone: '', academicYear: '' };
+      const input: StudentInput = { fullName: c[0] ?? '', sectionId: sec?.id ?? '', gender, dateOfBirth: dob, guardianName: c[5] ?? '', guardianPhone: c[6] ?? '', familyCode: c[7] ?? '', address: '', feeDiscount: 0, emergencyName: '', emergencyPhone: '', academicYear: '', studentEmail: '' };
       const error = input.fullName.length < 2 ? 'Missing name' : !sec ? `Unknown class/section "${c[1]} ${c[2] ?? ''}"` : input.guardianName.length < 2 ? 'Missing guardian' : input.guardianPhone.length < 7 ? 'Bad phone' : null;
       return { input, error, raw: c };
     }));

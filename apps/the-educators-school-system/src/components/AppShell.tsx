@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity, Bell, BookOpen, CalendarCheck, ClipboardList, Database, FileBarChart, GraduationCap, HeartPulse, LayoutDashboard, Languages, LogOut, Megaphone, Menu,
   NotebookPen, School, Search, Settings, ShieldCheck, TrendingDown, UserCircle, UserPlus, Users, UsersRound, Wallet,
-  CalendarClock, Plane, Banknote, Calculator, IdCard, BookOpenCheck, Package, Bus, Send, FileText,
+  CalendarClock, Plane, ListChecks, Banknote, Calculator, IdCard, BookOpenCheck, Package, Bus, Send, FileText,
 } from 'lucide-react';
 import { logout } from 'zitejs/auth';
 import { Sheet, SheetContent } from '@project/components/ui/sheet';
@@ -34,6 +34,7 @@ export const NAV: NavItem[] = [
   { to: '/playground', key: 'nav.playground', icon: ClipboardList, roles: ['Super Admin', 'School Director', 'Teacher', 'Health Officer'] },
   { to: '/timetable', key: 'nav.timetable', label: 'Timetable Management', icon: CalendarClock, roles: ALL },
   { to: '/learning', key: 'nav.learning', label: 'Study Materials & Online Classes', icon: BookOpenCheck, roles: ALL },
+  { to: '/coursework', key: 'nav.coursework', label: 'Tasks, Projects & QR Attendance', icon: ListChecks, roles: ['Super Admin', 'School Director', 'Teacher'] },
   { to: '/leave', key: 'nav.leave', label: 'Leave & Complaints', icon: Plane, roles: ALL },
   { to: '/fees', key: 'nav.fees', icon: Wallet, roles: ['Super Admin', 'Accountant'] },
   { to: '/accounts', key: 'nav.accounts', label: 'Family Fees & Wallet', icon: Calculator, roles: ['Super Admin', 'Accountant'] },

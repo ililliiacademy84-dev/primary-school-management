@@ -54,3 +54,16 @@ export const PLAY: Role[] = ['Super Admin', 'School Director', 'Teacher', 'Healt
 export const REPORTS: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Report Officer', 'EMIS Officer'];
 export const EMIS: Role[] = ['Super Admin', 'School Director', 'EMIS Officer'];
 export const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];
+
+/** The signed-in student's record, matched on their portal email. */
+export async function getStudentFor(user: U) {
+  const email = user.email.toLowerCase();
+  const { records } = await zite.students.findAll({ filters: { studentEmail: email }, limit: 5 });
+  return records.find(s => (s.studentEmail ?? '').toLowerCase() === email && s.status !== 'Transferred' && s.status !== 'Archived') ?? null;
+}
+
+export async function requireStudent(user: U) {
+  const s = await getStudentFor(user);
+  if (!s) throw new ZiteError('FORBIDDEN', 'Your email is not registered as a student.');
+  return s;
+}

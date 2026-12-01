@@ -1,6 +1,6 @@
 import type { Role } from './util';
 
-export type LinkTo = 'staff' | 'students' | 'classes' | 'exams' | 'routes' | 'campuses';
+export type LinkTo = 'staff' | 'students' | 'classes' | 'exams' | 'routes' | 'campuses' | 'groups' | 'templates';
 export type FieldDef = {
   key: string;
   label: string;
@@ -19,6 +19,42 @@ const ACAD: Role[] = ['Super Admin', 'School Director', 'Teacher'];
 const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];
 
 export const MODULES = {
+  groups: {
+    table: 'studentGroups', title: 'Student Groups', singular: 'group', view: ACAD, edit: ACAD,
+    fields: [
+      { key: 'groupName', label: 'Group name', type: 'text', list: true, required: true },
+      { key: 'class', label: 'Class', type: 'link', to: 'classes', list: true },
+      { key: 'mentor', label: 'Mentor', type: 'link', to: 'staff', list: true },
+      { key: 'department', label: 'Department / subject', type: 'text', list: true },
+      { key: 'description', label: 'Description', type: 'long' },
+    ],
+  },
+  assignments: {
+    table: 'assignments', title: 'Tasks & Projects', singular: 'task or project', view: ACAD, edit: ACAD,
+    fields: [
+      { key: 'title', label: 'Title', type: 'text', list: true, required: true },
+      { key: 'kind', label: 'Kind', type: 'select', options: ['Task', 'Project'], list: true },
+      { key: 'class', label: 'Class', type: 'link', to: 'classes', list: true },
+      { key: 'group', label: 'Group (optional — only this group)', type: 'link', to: 'groups', list: true },
+      { key: 'subjectName', label: 'Subject', type: 'text', list: true },
+      { key: 'maxScore', label: 'Max score', type: 'number', list: true },
+      { key: 'dueDate', label: 'Due / deadline', type: 'date', list: true },
+      { key: 'submissionStatus', label: 'Submissions', type: 'select', options: ['Open', 'Closed'], list: true },
+      { key: 'assignedBy', label: 'Assigned by', type: 'link', to: 'staff' },
+      { key: 'attachment', label: 'Attachment', type: 'file' },
+      { key: 'description', label: 'Instructions', type: 'long' },
+    ],
+  },
+  issuedCerts: {
+    table: 'issuedCertificates', title: 'Issued Certificates', singular: 'certificate', view: LEAD, edit: LEAD,
+    fields: [
+      { key: 'certificateTitle', label: 'Certificate title', type: 'text', list: true, required: true },
+      { key: 'student', label: 'Student', type: 'link', to: 'students', list: true, required: true },
+      { key: 'template', label: 'Template', type: 'link', to: 'templates', list: true },
+      { key: 'issuedOn', label: 'Issued on', type: 'date', list: true },
+      { key: 'notes', label: 'Achievement / notes', type: 'long' },
+    ],
+  },
   timetable: {
     table: 'timetableEntries', title: 'Timetables', singular: 'timetable entry', view: ALL, edit: LEAD,
     fields: [
@@ -135,7 +171,11 @@ export const MODULES = {
       { key: 'class', label: 'Class', type: 'link', to: 'classes', list: true },
       { key: 'subjectName', label: 'Subject', type: 'text', list: true },
       { key: 'quizDate', label: 'Date', type: 'date', list: true },
-      { key: 'questions', label: 'Questions (one per line; mark the answer after "|", e.g. 2+2? | 4)', type: 'long' },
+      { key: 'examKind', label: 'Type', type: 'select', options: ['Quiz', 'Mid Exam', 'Final Exam'], list: true },
+      { key: 'examStatus', label: 'Online status', type: 'select', options: ['Draft', 'Open', 'Closed'], list: true },
+      { key: 'durationMinutes', label: 'Duration (minutes)', type: 'number', list: true },
+      { key: 'points', label: 'Total points', type: 'number', list: true },
+      { key: 'questions', label: 'Questions (one per line: question | correct answer | wrong option | wrong option …)', type: 'long' },
     ],
   },
   products: {

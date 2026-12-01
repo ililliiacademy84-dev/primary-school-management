@@ -17,6 +17,7 @@ import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppAuditRouteImport } from './routes/_app/audit'
 import { Route as AppCardsRouteImport } from './routes/_app/cards'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
+import { Route as AppCourseworkRouteImport } from './routes/_app/coursework'
 import { Route as AppDiaryRouteImport } from './routes/_app/diary'
 import { Route as AppEmisRouteImport } from './routes/_app/emis'
 import { Route as AppExamsRouteImport } from './routes/_app/exams'
@@ -38,10 +39,21 @@ import { Route as AppShopRouteImport } from './routes/_app/shop'
 import { Route as AppStaffRouteImport } from './routes/_app/staff'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
 import { Route as AppTransportRouteImport } from './routes/_app/transport'
+import { Route as AppPortalIndexRouteImport } from './routes/_app/portal/index'
+import { Route as AppPortalAnnouncementsRouteImport } from './routes/_app/portal/announcements'
+import { Route as AppPortalAttendanceRouteImport } from './routes/_app/portal/attendance'
+import { Route as AppPortalCertificatesRouteImport } from './routes/_app/portal/certificates'
+import { Route as AppPortalExamsRouteImport } from './routes/_app/portal/exams'
+import { Route as AppPortalGradesRouteImport } from './routes/_app/portal/grades'
+import { Route as AppPortalGroupRouteImport } from './routes/_app/portal/group'
+import { Route as AppPortalProjectRouteImport } from './routes/_app/portal/project'
+import { Route as AppPortalTasksRouteImport } from './routes/_app/portal/tasks'
+import { Route as AppPortalYearbookRouteImport } from './routes/_app/portal/yearbook'
 import { Route as AppPrintExamRouteImport } from './routes/_app/print/exam'
 import { Route as AppPrintVoucherRouteImport } from './routes/_app/print/voucher'
 import { Route as AppStudentsIndexRouteImport } from './routes/_app/students/index'
 import { Route as AppStudentsIdRouteImport } from './routes/_app/students/$id'
+import { Route as AppPortalExamIdRouteImport } from './routes/_app/portal/exam/$id'
 import { Route as AppPrintAdmissionIdRouteImport } from './routes/_app/print/admission.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -81,6 +93,11 @@ const AppCardsRoute = AppCardsRouteImport.update({
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCourseworkRoute = AppCourseworkRouteImport.update({
+  id: '/coursework',
+  path: '/coursework',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDiaryRoute = AppDiaryRouteImport.update({
@@ -188,6 +205,56 @@ const AppTransportRoute = AppTransportRouteImport.update({
   path: '/transport',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPortalIndexRoute = AppPortalIndexRouteImport.update({
+  id: '/portal/',
+  path: '/portal/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalAnnouncementsRoute = AppPortalAnnouncementsRouteImport.update({
+  id: '/portal/announcements',
+  path: '/portal/announcements',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalAttendanceRoute = AppPortalAttendanceRouteImport.update({
+  id: '/portal/attendance',
+  path: '/portal/attendance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalCertificatesRoute = AppPortalCertificatesRouteImport.update({
+  id: '/portal/certificates',
+  path: '/portal/certificates',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalExamsRoute = AppPortalExamsRouteImport.update({
+  id: '/portal/exams',
+  path: '/portal/exams',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalGradesRoute = AppPortalGradesRouteImport.update({
+  id: '/portal/grades',
+  path: '/portal/grades',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalGroupRoute = AppPortalGroupRouteImport.update({
+  id: '/portal/group',
+  path: '/portal/group',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalProjectRoute = AppPortalProjectRouteImport.update({
+  id: '/portal/project',
+  path: '/portal/project',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalTasksRoute = AppPortalTasksRouteImport.update({
+  id: '/portal/tasks',
+  path: '/portal/tasks',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPortalYearbookRoute = AppPortalYearbookRouteImport.update({
+  id: '/portal/yearbook',
+  path: '/portal/yearbook',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPrintExamRoute = AppPrintExamRouteImport.update({
   id: '/print/exam',
   path: '/print/exam',
@@ -208,6 +275,11 @@ const AppStudentsIdRoute = AppStudentsIdRouteImport.update({
   path: '/students/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPortalExamIdRoute = AppPortalExamIdRouteImport.update({
+  id: '/portal/exam/$id',
+  path: '/portal/exam/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPrintAdmissionIdRoute = AppPrintAdmissionIdRouteImport.update({
   id: '/print/admission/$id',
   path: '/print/admission/$id',
@@ -222,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/audit': typeof AppAuditRoute
   '/cards': typeof AppCardsRoute
   '/classes': typeof AppClassesRoute
+  '/coursework': typeof AppCourseworkRoute
   '/diary': typeof AppDiaryRoute
   '/emis': typeof AppEmisRoute
   '/exams': typeof AppExamsRoute
@@ -243,10 +316,21 @@ export interface FileRoutesByFullPath {
   '/staff': typeof AppStaffRoute
   '/timetable': typeof AppTimetableRoute
   '/transport': typeof AppTransportRoute
+  '/portal/announcements': typeof AppPortalAnnouncementsRoute
+  '/portal/attendance': typeof AppPortalAttendanceRoute
+  '/portal/certificates': typeof AppPortalCertificatesRoute
+  '/portal/exams': typeof AppPortalExamsRoute
+  '/portal/grades': typeof AppPortalGradesRoute
+  '/portal/group': typeof AppPortalGroupRoute
+  '/portal/project': typeof AppPortalProjectRoute
+  '/portal/tasks': typeof AppPortalTasksRoute
+  '/portal/yearbook': typeof AppPortalYearbookRoute
   '/print/exam': typeof AppPrintExamRoute
   '/print/voucher': typeof AppPrintVoucherRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/portal/': typeof AppPortalIndexRoute
   '/students/': typeof AppStudentsIndexRoute
+  '/portal/exam/$id': typeof AppPortalExamIdRoute
   '/print/admission/$id': typeof AppPrintAdmissionIdRoute
 }
 export interface FileRoutesByTo {
@@ -256,6 +340,7 @@ export interface FileRoutesByTo {
   '/audit': typeof AppAuditRoute
   '/cards': typeof AppCardsRoute
   '/classes': typeof AppClassesRoute
+  '/coursework': typeof AppCourseworkRoute
   '/diary': typeof AppDiaryRoute
   '/emis': typeof AppEmisRoute
   '/exams': typeof AppExamsRoute
@@ -278,10 +363,21 @@ export interface FileRoutesByTo {
   '/timetable': typeof AppTimetableRoute
   '/transport': typeof AppTransportRoute
   '/': typeof AppIndexRoute
+  '/portal/announcements': typeof AppPortalAnnouncementsRoute
+  '/portal/attendance': typeof AppPortalAttendanceRoute
+  '/portal/certificates': typeof AppPortalCertificatesRoute
+  '/portal/exams': typeof AppPortalExamsRoute
+  '/portal/grades': typeof AppPortalGradesRoute
+  '/portal/group': typeof AppPortalGroupRoute
+  '/portal/project': typeof AppPortalProjectRoute
+  '/portal/tasks': typeof AppPortalTasksRoute
+  '/portal/yearbook': typeof AppPortalYearbookRoute
   '/print/exam': typeof AppPrintExamRoute
   '/print/voucher': typeof AppPrintVoucherRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/portal': typeof AppPortalIndexRoute
   '/students': typeof AppStudentsIndexRoute
+  '/portal/exam/$id': typeof AppPortalExamIdRoute
   '/print/admission/$id': typeof AppPrintAdmissionIdRoute
 }
 export interface FileRoutesById {
@@ -293,6 +389,7 @@ export interface FileRoutesById {
   '/_app/audit': typeof AppAuditRoute
   '/_app/cards': typeof AppCardsRoute
   '/_app/classes': typeof AppClassesRoute
+  '/_app/coursework': typeof AppCourseworkRoute
   '/_app/diary': typeof AppDiaryRoute
   '/_app/emis': typeof AppEmisRoute
   '/_app/exams': typeof AppExamsRoute
@@ -315,10 +412,21 @@ export interface FileRoutesById {
   '/_app/timetable': typeof AppTimetableRoute
   '/_app/transport': typeof AppTransportRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/portal/announcements': typeof AppPortalAnnouncementsRoute
+  '/_app/portal/attendance': typeof AppPortalAttendanceRoute
+  '/_app/portal/certificates': typeof AppPortalCertificatesRoute
+  '/_app/portal/exams': typeof AppPortalExamsRoute
+  '/_app/portal/grades': typeof AppPortalGradesRoute
+  '/_app/portal/group': typeof AppPortalGroupRoute
+  '/_app/portal/project': typeof AppPortalProjectRoute
+  '/_app/portal/tasks': typeof AppPortalTasksRoute
+  '/_app/portal/yearbook': typeof AppPortalYearbookRoute
   '/_app/print/exam': typeof AppPrintExamRoute
   '/_app/print/voucher': typeof AppPrintVoucherRoute
   '/_app/students/$id': typeof AppStudentsIdRoute
+  '/_app/portal/': typeof AppPortalIndexRoute
   '/_app/students/': typeof AppStudentsIndexRoute
+  '/_app/portal/exam/$id': typeof AppPortalExamIdRoute
   '/_app/print/admission/$id': typeof AppPrintAdmissionIdRoute
 }
 export interface FileRouteTypes {
@@ -331,6 +439,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/cards'
     | '/classes'
+    | '/coursework'
     | '/diary'
     | '/emis'
     | '/exams'
@@ -352,10 +461,21 @@ export interface FileRouteTypes {
     | '/staff'
     | '/timetable'
     | '/transport'
+    | '/portal/announcements'
+    | '/portal/attendance'
+    | '/portal/certificates'
+    | '/portal/exams'
+    | '/portal/grades'
+    | '/portal/group'
+    | '/portal/project'
+    | '/portal/tasks'
+    | '/portal/yearbook'
     | '/print/exam'
     | '/print/voucher'
     | '/students/$id'
+    | '/portal/'
     | '/students/'
+    | '/portal/exam/$id'
     | '/print/admission/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -365,6 +485,7 @@ export interface FileRouteTypes {
     | '/audit'
     | '/cards'
     | '/classes'
+    | '/coursework'
     | '/diary'
     | '/emis'
     | '/exams'
@@ -387,10 +508,21 @@ export interface FileRouteTypes {
     | '/timetable'
     | '/transport'
     | '/'
+    | '/portal/announcements'
+    | '/portal/attendance'
+    | '/portal/certificates'
+    | '/portal/exams'
+    | '/portal/grades'
+    | '/portal/group'
+    | '/portal/project'
+    | '/portal/tasks'
+    | '/portal/yearbook'
     | '/print/exam'
     | '/print/voucher'
     | '/students/$id'
+    | '/portal'
     | '/students'
+    | '/portal/exam/$id'
     | '/print/admission/$id'
   id:
     | '__root__'
@@ -401,6 +533,7 @@ export interface FileRouteTypes {
     | '/_app/audit'
     | '/_app/cards'
     | '/_app/classes'
+    | '/_app/coursework'
     | '/_app/diary'
     | '/_app/emis'
     | '/_app/exams'
@@ -423,10 +556,21 @@ export interface FileRouteTypes {
     | '/_app/timetable'
     | '/_app/transport'
     | '/_app/'
+    | '/_app/portal/announcements'
+    | '/_app/portal/attendance'
+    | '/_app/portal/certificates'
+    | '/_app/portal/exams'
+    | '/_app/portal/grades'
+    | '/_app/portal/group'
+    | '/_app/portal/project'
+    | '/_app/portal/tasks'
+    | '/_app/portal/yearbook'
     | '/_app/print/exam'
     | '/_app/print/voucher'
     | '/_app/students/$id'
+    | '/_app/portal/'
     | '/_app/students/'
+    | '/_app/portal/exam/$id'
     | '/_app/print/admission/$id'
   fileRoutesById: FileRoutesById
 }
@@ -490,6 +634,13 @@ declare module '@tanstack/react-router' {
       path: '/classes'
       fullPath: '/classes'
       preLoaderRoute: typeof AppClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/coursework': {
+      id: '/_app/coursework'
+      path: '/coursework'
+      fullPath: '/coursework'
+      preLoaderRoute: typeof AppCourseworkRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/diary': {
@@ -639,6 +790,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransportRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/portal/': {
+      id: '/_app/portal/'
+      path: '/portal'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof AppPortalIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/announcements': {
+      id: '/_app/portal/announcements'
+      path: '/portal/announcements'
+      fullPath: '/portal/announcements'
+      preLoaderRoute: typeof AppPortalAnnouncementsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/attendance': {
+      id: '/_app/portal/attendance'
+      path: '/portal/attendance'
+      fullPath: '/portal/attendance'
+      preLoaderRoute: typeof AppPortalAttendanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/certificates': {
+      id: '/_app/portal/certificates'
+      path: '/portal/certificates'
+      fullPath: '/portal/certificates'
+      preLoaderRoute: typeof AppPortalCertificatesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/exams': {
+      id: '/_app/portal/exams'
+      path: '/portal/exams'
+      fullPath: '/portal/exams'
+      preLoaderRoute: typeof AppPortalExamsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/grades': {
+      id: '/_app/portal/grades'
+      path: '/portal/grades'
+      fullPath: '/portal/grades'
+      preLoaderRoute: typeof AppPortalGradesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/group': {
+      id: '/_app/portal/group'
+      path: '/portal/group'
+      fullPath: '/portal/group'
+      preLoaderRoute: typeof AppPortalGroupRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/project': {
+      id: '/_app/portal/project'
+      path: '/portal/project'
+      fullPath: '/portal/project'
+      preLoaderRoute: typeof AppPortalProjectRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/tasks': {
+      id: '/_app/portal/tasks'
+      path: '/portal/tasks'
+      fullPath: '/portal/tasks'
+      preLoaderRoute: typeof AppPortalTasksRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/portal/yearbook': {
+      id: '/_app/portal/yearbook'
+      path: '/portal/yearbook'
+      fullPath: '/portal/yearbook'
+      preLoaderRoute: typeof AppPortalYearbookRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/print/exam': {
       id: '/_app/print/exam'
       path: '/print/exam'
@@ -667,6 +888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStudentsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/portal/exam/$id': {
+      id: '/_app/portal/exam/$id'
+      path: '/portal/exam/$id'
+      fullPath: '/portal/exam/$id'
+      preLoaderRoute: typeof AppPortalExamIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/print/admission/$id': {
       id: '/_app/print/admission/$id'
       path: '/print/admission/$id'
@@ -684,6 +912,7 @@ interface AppRouteChildren {
   AppAuditRoute: typeof AppAuditRoute
   AppCardsRoute: typeof AppCardsRoute
   AppClassesRoute: typeof AppClassesRoute
+  AppCourseworkRoute: typeof AppCourseworkRoute
   AppDiaryRoute: typeof AppDiaryRoute
   AppEmisRoute: typeof AppEmisRoute
   AppExamsRoute: typeof AppExamsRoute
@@ -706,10 +935,21 @@ interface AppRouteChildren {
   AppTimetableRoute: typeof AppTimetableRoute
   AppTransportRoute: typeof AppTransportRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppPortalAnnouncementsRoute: typeof AppPortalAnnouncementsRoute
+  AppPortalAttendanceRoute: typeof AppPortalAttendanceRoute
+  AppPortalCertificatesRoute: typeof AppPortalCertificatesRoute
+  AppPortalExamsRoute: typeof AppPortalExamsRoute
+  AppPortalGradesRoute: typeof AppPortalGradesRoute
+  AppPortalGroupRoute: typeof AppPortalGroupRoute
+  AppPortalProjectRoute: typeof AppPortalProjectRoute
+  AppPortalTasksRoute: typeof AppPortalTasksRoute
+  AppPortalYearbookRoute: typeof AppPortalYearbookRoute
   AppPrintExamRoute: typeof AppPrintExamRoute
   AppPrintVoucherRoute: typeof AppPrintVoucherRoute
   AppStudentsIdRoute: typeof AppStudentsIdRoute
+  AppPortalIndexRoute: typeof AppPortalIndexRoute
   AppStudentsIndexRoute: typeof AppStudentsIndexRoute
+  AppPortalExamIdRoute: typeof AppPortalExamIdRoute
   AppPrintAdmissionIdRoute: typeof AppPrintAdmissionIdRoute
 }
 
@@ -720,6 +960,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAuditRoute: AppAuditRoute,
   AppCardsRoute: AppCardsRoute,
   AppClassesRoute: AppClassesRoute,
+  AppCourseworkRoute: AppCourseworkRoute,
   AppDiaryRoute: AppDiaryRoute,
   AppEmisRoute: AppEmisRoute,
   AppExamsRoute: AppExamsRoute,
@@ -742,10 +983,21 @@ const AppRouteChildren: AppRouteChildren = {
   AppTimetableRoute: AppTimetableRoute,
   AppTransportRoute: AppTransportRoute,
   AppIndexRoute: AppIndexRoute,
+  AppPortalAnnouncementsRoute: AppPortalAnnouncementsRoute,
+  AppPortalAttendanceRoute: AppPortalAttendanceRoute,
+  AppPortalCertificatesRoute: AppPortalCertificatesRoute,
+  AppPortalExamsRoute: AppPortalExamsRoute,
+  AppPortalGradesRoute: AppPortalGradesRoute,
+  AppPortalGroupRoute: AppPortalGroupRoute,
+  AppPortalProjectRoute: AppPortalProjectRoute,
+  AppPortalTasksRoute: AppPortalTasksRoute,
+  AppPortalYearbookRoute: AppPortalYearbookRoute,
   AppPrintExamRoute: AppPrintExamRoute,
   AppPrintVoucherRoute: AppPrintVoucherRoute,
   AppStudentsIdRoute: AppStudentsIdRoute,
+  AppPortalIndexRoute: AppPortalIndexRoute,
   AppStudentsIndexRoute: AppStudentsIndexRoute,
+  AppPortalExamIdRoute: AppPortalExamIdRoute,
   AppPrintAdmissionIdRoute: AppPrintAdmissionIdRoute,
 }
 
