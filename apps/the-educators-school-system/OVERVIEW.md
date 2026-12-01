@@ -12,3 +12,6 @@ The design follows the school's reference screenshots: a navy sidebar, colourful
 
 ## Student support expansion
 The system now also covers the wider student support work of a primary school: educational levels (PPS, Daycare, KG, Grades 1–4, Grades 5–8), academic years, teacher records, health monitoring for health staff (with an audit trail), playground scheduling, live KPIs, reports with PDF and Excel export, an EMIS data-exchange prototype (file-based, not connected to the official API), in-app notifications, and six interface languages. New roles: School Director, Registrar, Health Officer, Report Officer and EMIS Officer. See README.md for the role matrix and testing checklist.
+
+## Full feature-list expansion
+Added from the school's feature list: timetables (class, exam, test), admit cards and mark sheets (per exam or final), leave management, parent complaints and public messages, salary and loan management, family fee calculator, family wallet/credit, bulk payment, custom and transport fees, ID cards and certificates, study materials, online class links and quizzes, stock and point of sale, transport routes, multiple campuses, and a messaging centre for SMS, WhatsApp, Telegram, email and in-app notifications. Outside messages are queued until the school connects a provider.

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity, Bell, BookOpen, CalendarCheck, ClipboardList, Database, FileBarChart, GraduationCap, HeartPulse, LayoutDashboard, Languages, LogOut, Megaphone, Menu,
   NotebookPen, School, Search, Settings, ShieldCheck, TrendingDown, UserCircle, UserPlus, Users, UsersRound, Wallet,
+  CalendarClock, Plane, Banknote, Calculator, IdCard, BookOpenCheck, Package, Bus, Send, FileText,
 } from 'lucide-react';
 import { logout } from 'zitejs/auth';
 import { Sheet, SheetContent } from '@project/components/ui/sheet';
@@ -18,7 +19,7 @@ import type { Role } from '../lib/util';
 import { applyDir, LANGUAGES, setLanguage } from '../i18n';
 import { Avatar } from './kit';
 
-type NavItem = { to: string; key: string; icon: typeof Users; roles: Role[] };
+type NavItem = { to: string; key: string; label?: string; icon: typeof Users; roles: Role[] };
 const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];
 const NOT_TEACHER = ALL.filter(r => r !== 'Teacher');
 export const NAV: NavItem[] = [
@@ -31,11 +32,21 @@ export const NAV: NavItem[] = [
   { to: '/attendance', key: 'nav.attendance', icon: CalendarCheck, roles: ['Super Admin', 'School Director', 'Registrar', 'Teacher'] },
   { to: '/health', key: 'nav.health', icon: HeartPulse, roles: ['Super Admin', 'Health Officer'] },
   { to: '/playground', key: 'nav.playground', icon: ClipboardList, roles: ['Super Admin', 'School Director', 'Teacher', 'Health Officer'] },
+  { to: '/timetable', key: 'nav.timetable', label: 'Timetable Management', icon: CalendarClock, roles: ALL },
+  { to: '/learning', key: 'nav.learning', label: 'Study Materials & Online Classes', icon: BookOpenCheck, roles: ALL },
+  { to: '/leave', key: 'nav.leave', label: 'Leave & Complaints', icon: Plane, roles: ALL },
   { to: '/fees', key: 'nav.fees', icon: Wallet, roles: ['Super Admin', 'Accountant'] },
+  { to: '/accounts', key: 'nav.accounts', label: 'Family Fees & Wallet', icon: Calculator, roles: ['Super Admin', 'Accountant'] },
+  { to: '/payroll', key: 'nav.payroll', label: 'Salary & Loans', icon: Banknote, roles: ['Super Admin', 'Accountant'] },
   { to: '/expenses', key: 'nav.expenses', icon: TrendingDown, roles: ['Super Admin', 'Accountant'] },
   { to: '/exams', key: 'nav.exams', icon: GraduationCap, roles: ['Super Admin', 'Teacher'] },
+  { to: '/print/exam', key: 'nav.printExam', label: 'Admit Cards & Mark Sheets', icon: FileText, roles: ['Super Admin', 'School Director', 'Teacher'] },
   { to: '/diary', key: 'nav.diary', icon: NotebookPen, roles: ['Super Admin', 'Teacher'] },
   { to: '/notices', key: 'nav.notices', icon: Megaphone, roles: ALL },
+  { to: '/messages', key: 'nav.messages', label: 'SMS & Notifications', icon: Send, roles: ['Super Admin', 'School Director', 'Accountant', 'Registrar', 'Teacher'] },
+  { to: '/cards', key: 'nav.cards', label: 'ID Cards & Certificates', icon: IdCard, roles: ['Super Admin', 'School Director'] },
+  { to: '/shop', key: 'nav.shop', label: 'Stock & Point of Sale', icon: Package, roles: ['Super Admin', 'Accountant'] },
+  { to: '/transport', key: 'nav.transport', label: 'Transport & Campuses', icon: Bus, roles: ['Super Admin', 'Accountant'] },
   { to: '/reports', key: 'nav.reports', icon: FileBarChart, roles: ['Super Admin', 'School Director', 'Registrar', 'Report Officer', 'EMIS Officer'] },
   { to: '/emis', key: 'nav.emis', icon: Database, roles: ['Super Admin', 'School Director', 'EMIS Officer'] },
   { to: '/notifications', key: 'nav.notifications', icon: Bell, roles: ALL },
@@ -65,7 +76,7 @@ function Sidebar({ role, name, school, onNavigate }: { role: Role; name: string;
               className={cn('mx-2 flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors',
                 active ? 'bg-sidebar-primary text-white' : 'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-white')}>
               <n.icon className="h-4 w-4 shrink-0" />
-              {t(n.key)}
+              {t(n.key, n.label ?? n.key)}
             </Link>
           );
         })}
