@@ -96,7 +96,7 @@ function Profile() {
       </Tabs>
       <Dialog open={editing} onOpenChange={setEditing}>
         <DialogContent className="max-w-4xl"><DialogHeader><DialogTitle>Edit student</DialogTitle></DialogHeader>
-          <StudentForm initial={{ fullName: s.fullName, sectionId: s.sectionId, dateOfBirth: s.dateOfBirth, gender: (s.gender as 'Male') || 'Female', guardianName: s.guardianName, guardianPhone: s.guardianPhone, familyCode: s.familyCode, address: s.address, photoUrl: s.photo, feeDiscount: s.feeDiscount, emergencyName: s.emergencyName, emergencyPhone: s.emergencyPhone, academicYear: s.academicYear, studentEmail: s.studentEmail }}
+          <StudentForm initial={{ fullName: s.fullName, sectionId: s.sectionId, dateOfBirth: s.dateOfBirth, gender: (s.gender as 'Male') || 'Female', guardianName: s.guardianName, guardianPhone: s.guardianPhone, familyCode: s.familyCode, address: s.address, photoUrl: s.photo, feeDiscount: s.feeDiscount, emergencyName: s.emergencyName, emergencyPhone: s.emergencyPhone, academicYear: s.academicYear, studentEmail: s.studentEmail, guardianEmail: s.guardianEmail }}
             submitLabel="Save changes" pending={update.isPending} onSubmit={v => update.mutate(v)} />
         </DialogContent>
       </Dialog>

@@ -1228,6 +1228,29 @@
               "inverseFieldId": "fkTNPHE9zN6"
             }
           }
+        },
+        {
+          "id": "fgKZK2bKJt5",
+          "sdkName": "guardianEmail",
+          "definition": {
+            "name": "Guardian Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmQSY4GYTGo",
+          "sdkName": "feedbackMessages",
+          "definition": {
+            "name": "Feedback Messages",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t7CYKXka2vy",
+              "isInverse": true,
+              "allowMultiple": true,
+              "inverseFieldId": "fkAhz8QKg4N"
+            }
+          }
         }
       ]
     },
@@ -3518,6 +3541,20 @@
               "dateFormat": "local",
               "timeFormat": "12h",
               "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fkAhz8QKg4N",
+          "sdkName": "student",
+          "definition": {
+            "name": "Student",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t8gvJFG8Gax",
+              "isInverse": false,
+              "allowMultiple": true,
+              "inverseFieldId": "fmQSY4GYTGo"
             }
           }
         }

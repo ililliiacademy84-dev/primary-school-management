@@ -68,7 +68,7 @@ export const deleteSubject = signedInFn({ method: 'POST', description: 'Deletes 
 export const saveStaff = signedInFn({ method: 'POST', description: 'Adds or edits a staff member and their sign-in role' })
   .validator(z.object({
     id: z.string().optional(), name: z.string().min(2), email: z.string().email(), phone: z.string().default(''),
-    role: z.enum(['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer']), gender: z.enum(['Male', 'Female']), monthlySalary: z.number().min(0), active: z.boolean(),
+    role: z.enum(['Super Admin', 'Accountant', 'Teacher', 'Homeroom Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer']), gender: z.enum(['Male', 'Female']), monthlySalary: z.number().min(0), active: z.boolean(),
     staffId: z.string().default(''), qualification: z.string().default(''), specialization: z.string().default(''), employmentDate: z.string().nullable().default(null),
     levels: z.array(z.string()).default([]), employmentStatus: z.enum(['Active', 'On Leave', 'Resigned']).default('Active'),
   }))
@@ -131,7 +131,7 @@ export const saveDiary = signedInFn({ method: 'POST', description: 'Adds or edit
   .validator(z.object({ id: z.string().optional(), date: z.string(), sectionId: z.string(), subjectId: z.string(), task: z.string().min(2) }))
   .handler(async ({ data, context }) => {
     const me = await requireRole(context.user, ALL);
-    if (me.role === 'Teacher') {
+    if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '')) {
       const [sec, sub] = await Promise.all([zite.sections.findOne({ id: data.sectionId }), zite.subjects.findOne({ id: data.subjectId })]);
       if (one(sec?.classTeacher) !== me.id && one(sub?.teacher) !== me.id) throw new ZiteError('FORBIDDEN', 'You can only add diaries for your own classes.');
     }

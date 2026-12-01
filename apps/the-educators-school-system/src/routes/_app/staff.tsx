@@ -18,7 +18,7 @@ import { Avatar, PageHeader, StatusBadge } from '../../components/kit';
 import { deleteStaff, saveStaff } from '../../lib/school.functions';
 import { structureQuery } from '../../lib/queries';
 import type { getStructure } from '../../lib/core.functions';
-import { LEVELS, ROLES, fromIso, money, toIso } from '../../lib/util';
+import { LEVELS, ROLES, ROLE_LABEL, fromIso, money, toIso } from '../../lib/util';
 import { Checkbox } from '@project/components/ui/checkbox';
 import { DatePicker } from '@project/components/ui/date-picker';
 
@@ -88,7 +88,7 @@ function StaffDialog({ initial, onClose }: { initial: Partial<Staff>; onClose: (
           <div className="space-y-1.5"><Label>Full name</Label><Input value={v.name} onChange={e => setV({ ...v, name: e.target.value })} />{errors.name && <p className="text-xs text-destructive">{errors.name}</p>}</div>
           <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={v.email} onChange={e => setV({ ...v, email: e.target.value })} />{errors.email && <p className="text-xs text-destructive">{errors.email}</p>}</div>
           <div className="space-y-1.5"><Label>Phone</Label><Input value={v.phone} onChange={e => setV({ ...v, phone: e.target.value })} /></div>
-          <div className="space-y-1.5"><Label>Role</Label><Select value={v.role} onValueChange={r => setV({ ...v, role: r as 'Teacher' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-1.5"><Label>Role</Label><Select value={v.role} onValueChange={r => setV({ ...v, role: r as 'Teacher' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{ROLES.map(r => <SelectItem key={r} value={r}>{ROLE_LABEL[r] ?? r}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-1.5"><Label>Gender</Label><Select value={v.gender} onValueChange={g => setV({ ...v, gender: g as 'Female' })}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="Female">Female</SelectItem><SelectItem value="Male">Male</SelectItem></SelectContent></Select></div>
           <div className="space-y-1.5"><Label>Monthly salary</Label><Input type="number" value={v.monthlySalary} onChange={e => setV({ ...v, monthlySalary: Number(e.target.value) || 0 })} /></div>
           <div className="space-y-1.5"><Label>Staff / Teacher ID</Label><Input value={v.staffId} onChange={e => setV({ ...v, staffId: e.target.value })} placeholder="TCH-014" /></div>

@@ -22,7 +22,7 @@ export const Route = createFileRoute('/_app/diary')({
 function Diary() {
   const { data: st } = useSuspenseQuery(structureQuery);
   const { data: me } = useSuspenseQuery(meQuery);
-  const tid = me.staff?.role === 'Teacher' ? me.staff.id : null;
+  const tid = ['Teacher', 'Homeroom Teacher'].includes(me.staff?.role ?? '') ? me.staff?.id ?? null : null;
   const [date, setDate] = useState(todayIso());
   const [sectionId, setSectionId] = useState('');
   const [subjectId, setSubjectId] = useState('');

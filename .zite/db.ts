@@ -93,6 +93,7 @@
 //   "ExamsTimetableEntries" — columns: "examsId", "timetableEntriesId" (joins "Exams" and "Timetable Entries")
 //   "LeaveRequestsStaff" — columns: "leaveRequestsId", "staffId" (joins "Leave Requests" and "Staff")
 //   "LeaveRequestsStudents" — columns: "leaveRequestsId", "studentsId" (joins "Leave Requests" and "Students")
+//   "FeedbackMessagesStudents" — columns: "feedbackMessagesId", "studentsId" (joins "Feedback Messages" and "Students")
 //   "SalariesStaff" — columns: "salariesId", "staffId" (joins "Salaries" and "Staff")
 //   "StaffStaffLoans" — columns: "staffId", "staffLoansId" (joins "Staff" and "Staff Loans")
 //   "ClassesStudyMaterials" — columns: "classesId", "studyMaterialsId" (joins "Classes" and "Study Materials")
@@ -375,6 +376,9 @@ export type StudentsRecordType = {
   quizAttempts?: string | string[];
   /** Links to issuedCertificates ("Issued Certificates"). "Issued Certificates" */
   issuedCertificates?: string | string[];
+  guardianEmail?: string;
+  /** Links to feedbackMessages ("Feedback Messages"). "Feedback Messages" */
+  feedbackMessages?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Students" table. */
@@ -408,6 +412,8 @@ export type StudentsRecordInput = {
   submissions: string | string[] | null;
   quizAttempts: string | string[] | null;
   issuedCertificates: string | string[] | null;
+  guardianEmail: string | null;
+  feedbackMessages: string | string[] | null;
 };
 
 /** A record in the "Admission Inquiries" table, as it is read back. */
@@ -986,6 +992,8 @@ export type FeedbackMessagesRecordType = {
   response?: string;
   /** Read-only. "Received At". Auto-set when record was created (ISO 8601) */
   receivedAt?: string;
+  /** Links to students ("Students"). "Student" */
+  student?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Feedback Messages" table. */
@@ -998,6 +1006,7 @@ export type FeedbackMessagesRecordInput = {
   message: string | null;
   status: "Open" | "In Progress" | "Resolved" | string | null;
   response: string | null;
+  student: string | string[] | null;
 };
 
 /** A record in the "Salaries" table, as it is read back. */

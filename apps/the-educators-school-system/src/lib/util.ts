@@ -36,9 +36,14 @@ export const gradeFor = (pct: number, scale: GradeRow[]) => {
   return sorted.find(g => pct >= g.minPercent) ?? sorted[sorted.length - 1];
 };
 
-export type Role = 'Super Admin' | 'Accountant' | 'Teacher' | 'School Director' | 'Registrar' | 'Health Officer' | 'Report Officer' | 'EMIS Officer';
-export const ROLES: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Accountant', 'Teacher', 'Health Officer', 'Report Officer', 'EMIS Officer'];
+export type Role = 'Super Admin' | 'Accountant' | 'Teacher' | 'Homeroom Teacher' | 'School Director' | 'Registrar' | 'Health Officer' | 'Report Officer' | 'EMIS Officer';
+export const ROLES: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Accountant', 'Teacher', 'Homeroom Teacher', 'Health Officer', 'Report Officer', 'EMIS Officer'];
 export const LEVELS = ['PPS', 'Daycare', 'KG', 'Grades 1-4', 'Grades 5-8'] as const;
 
 export const REPORT_TYPES = ['registration', 'enrollment', 'teachers', 'gender', 'grade', 'attendance', 'health', 'playground', 'academicYear', 'emis'] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
+
+/** Homeroom teachers can do everything a teacher can. */
+export const roleAllowed = (role: string | null | undefined, roles: readonly string[]) =>
+  !!role && (roles.includes(role) || (role === 'Homeroom Teacher' && roles.includes('Teacher')));
+export const ROLE_LABEL: Record<string, string> = { Registrar: 'Record Officer / Registrar', 'Super Admin': 'Super Administrator' };

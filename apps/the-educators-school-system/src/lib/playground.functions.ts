@@ -41,7 +41,7 @@ export const savePlayground = signedInFn({ method: 'POST', description: 'Creates
   .validator(playInput.extend({ id: z.string().optional() }))
   .handler(async ({ data, context }) => {
     const me = await requireRole(context.user, PLAY);
-    if (me.role === 'Teacher' && data.supervisorId !== me.id) throw new ZiteError('FORBIDDEN', 'Teachers can only schedule activities they supervise.');
+    if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '') && data.supervisorId !== me.id) throw new ZiteError('FORBIDDEN', 'Teachers can only schedule activities they supervise.');
     await assertNoClash(data, data.id);
     const record = {
       activity: data.activity, activityDate: data.activityDate, startTime: data.startTime, endTime: data.endTime,
@@ -60,7 +60,7 @@ export const recordPlayground = signedInFn({ method: 'POST', description: 'Recor
     const me = await requireRole(context.user, PLAY);
     const r = await zite.playgroundSchedules.findOne({ id: data.id });
     if (!r) throw new ZiteError('NOT_FOUND', 'Activity not found');
-    if (me.role === 'Teacher' && one(r.supervisor) !== me.id) throw new ZiteError('FORBIDDEN', 'Only the supervising teacher can record this activity.');
+    if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '') && one(r.supervisor) !== me.id) throw new ZiteError('FORBIDDEN', 'Only the supervising teacher can record this activity.');
     await zite.playgroundSchedules.update({ id: data.id, record: { status: data.status, participants: data.participants, incidentNotes: data.incidentNotes } });
     await audit(context.user, `record: ${data.status}`, 'Playground Schedule', data.id, data.incidentNotes);
     if (data.incidentNotes.trim())
@@ -73,7 +73,7 @@ export const deletePlayground = signedInFn({ method: 'POST', description: 'Delet
     const me = await requireRole(context.user, PLAY);
     const r = await zite.playgroundSchedules.findOne({ id: data.id });
     if (!r) return;
-    if (me.role === 'Teacher' && one(r.supervisor) !== me.id) throw new ZiteError('FORBIDDEN', 'Only the supervising teacher can delete this activity.');
+    if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '') && one(r.supervisor) !== me.id) throw new ZiteError('FORBIDDEN', 'Only the supervising teacher can delete this activity.');
     await zite.playgroundSchedules.delete({ id: data.id });
     await audit(context.user, 'delete', 'Playground Schedule', data.id, r.activity ?? '');
   });

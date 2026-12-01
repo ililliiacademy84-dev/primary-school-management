@@ -31,7 +31,7 @@ const OPTS: { s: AttStatus; short: string; on: string }[] = [
 function useMySections() {
   const { data: st } = useSuspenseQuery(structureQuery);
   const { data: me } = useSuspenseQuery(meQuery);
-  return useMemo(() => me.staff?.role === 'Teacher' ? st.sections.filter(s => s.teacherId === me.staff?.id) : st.sections, [st, me]);
+  return useMemo(() => ['Teacher', 'Homeroom Teacher'].includes(me.staff?.role ?? '') ? st.sections.filter(s => s.teacherId === me.staff?.id) : st.sections, [st, me]);
 }
 
 function Attendance() {

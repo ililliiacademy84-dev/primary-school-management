@@ -1,6 +1,6 @@
 import { zite } from 'zitejs/db';
 import { ZiteError } from 'zitejs/start';
-import type { Role } from './util';
+import { roleAllowed, type Role } from './util';
 
 type U = { id: string; email: string; name?: string | null };
 
@@ -21,7 +21,7 @@ export async function getStaffFor(user: U) {
 export async function requireRole(user: U, roles: Role[]) {
   const staff = await getStaffFor(user);
   if (!staff) throw new ZiteError('FORBIDDEN', 'Your email is not registered as school staff.');
-  if (!roles.includes(staff.role as Role)) throw new ZiteError('FORBIDDEN', 'You do not have access to this area.');
+  if (!roleAllowed(staff.role, roles)) throw new ZiteError('FORBIDDEN', 'You do not have access to this area.');
   return staff;
 }
 
@@ -51,7 +51,7 @@ export const ACADEMIC: Role[] = ['Super Admin', 'School Director', 'Teacher'];
 export const ATTEND: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Teacher'];
 export const HEALTH: Role[] = ['Super Admin', 'Health Officer'];
 export const PLAY: Role[] = ['Super Admin', 'School Director', 'Teacher', 'Health Officer'];
-export const REPORTS: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Report Officer', 'EMIS Officer'];
+export const REPORTS: Role[] = ['Super Admin', 'School Director', 'Registrar', 'Report Officer', 'EMIS Officer', 'Homeroom Teacher'];
 export const EMIS: Role[] = ['Super Admin', 'School Director', 'EMIS Officer'];
 export const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];
 

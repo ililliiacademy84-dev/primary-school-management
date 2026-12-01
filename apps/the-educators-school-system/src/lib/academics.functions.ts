@@ -62,7 +62,7 @@ export const deleteExam = signedInFn({ method: 'POST', description: 'Deletes an 
 
 async function assertSubject(user: { id: string; email: string }, subjectId: string) {
   const me = await requireRole(user, ACADEMIC);
-  if (me.role === 'Teacher') {
+  if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '')) {
     const sub = await zite.subjects.findOne({ id: subjectId });
     if (one(sub?.teacher) !== me.id) throw new ZiteError('FORBIDDEN', 'You can only enter marks for your own subjects.');
   }

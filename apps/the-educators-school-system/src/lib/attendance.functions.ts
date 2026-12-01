@@ -9,7 +9,7 @@ export type AttStatus = z.infer<typeof status>;
 
 async function assertSection(user: { id: string; email: string }, sectionId: string) {
   const me = await requireRole(user, ATTEND);
-  if (me.role === 'Teacher') {
+  if (['Teacher', 'Homeroom Teacher'].includes(me.role ?? '')) {
     const sec = await zite.sections.findOne({ id: sectionId });
     if (one(sec?.classTeacher) !== me.id) throw new ZiteError('FORBIDDEN', 'You can only mark attendance for your own section.');
   }

@@ -6,7 +6,7 @@ import { Card, PortalTitle } from '../../../components/StudentShell';
 import { listPortalAnnouncements } from '../../../lib/portal.functions';
 import { dateLabel } from '../../../lib/util';
 
-const q = queryOptions({ queryKey: ['portal', 'notices'], queryFn: () => listPortalAnnouncements() });
+const q = queryOptions({ queryKey: ['portal', 'notices'], queryFn: () => listPortalAnnouncements({ data: {} }) });
 
 export const Route = createFileRoute('/_app/portal/announcements')({
   head: () => ({ meta: [{ title: 'Announcements | Student Portal' }] }),

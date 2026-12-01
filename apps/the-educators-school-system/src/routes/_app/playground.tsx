@@ -41,7 +41,7 @@ function PlaygroundPage() {
   const [del, setDel] = useState<Item | null>(null);
   const qc = useQueryClient();
   const remove = useMutation({ mutationFn: (id: string) => deletePlayground({ data: { id } }), onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['playground'] }); setDel(null); }, onError: e => toast.error(e.message) });
-  const isTeacher = me.staff?.role === 'Teacher';
+  const isTeacher = ['Teacher', 'Homeroom Teacher'].includes(me.staff?.role ?? '');
   const canEdit = (i: Item) => !isTeacher || i.mine;
   const byDay = useMemo(() => Object.entries(data.reduce<Record<string, Item[]>>((a, i) => ((a[i.activityDate] ??= []).push(i), a), {})).sort(), [data]);
   const name = (id: string) => st.staff.find(s => s.id === id)?.name ?? '—';

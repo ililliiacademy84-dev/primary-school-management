@@ -15,7 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@project/compo
 import { cn } from '@project/components/lib/utils';
 import { searchStudents } from '../lib/core.functions';
 import { listMyNotifications, markNotificationsRead } from '../lib/notifications.functions';
-import type { Role } from '../lib/util';
+import { roleAllowed, ROLE_LABEL, type Role } from '../lib/util';
 import { applyDir, LANGUAGES, setLanguage } from '../i18n';
 import { Avatar } from './kit';
 
@@ -53,6 +53,7 @@ export const NAV: NavItem[] = [
   { to: '/notifications', key: 'nav.notifications', icon: Bell, roles: ALL },
   { to: '/audit', key: 'nav.audit', icon: ShieldCheck, roles: ['Super Admin'] },
   { to: '/profile', key: 'nav.profile', icon: UserCircle, roles: ALL },
+  { to: '/users', key: 'nav.users', label: 'Users & Access', icon: ShieldCheck, roles: ['Super Admin'] },
   { to: '/settings', key: 'nav.settings', icon: Settings, roles: ['Super Admin'] },
 ];
 
@@ -65,12 +66,12 @@ function Sidebar({ role, name, school, onNavigate }: { role: Role; name: string;
         <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-sidebar-primary text-white shadow-lg shadow-black/40"><BookOpen className="h-6 w-6" /></div>
         <div className="min-w-0">
           <div className="truncate text-sm font-semibold">{school}</div>
-          <div className="flex items-center gap-1.5 text-xs opacity-70"><span className="h-2 w-2 rounded-full bg-sidebar-primary" />{role}</div>
+          <div className="flex items-center gap-1.5 text-xs opacity-70"><span className="h-2 w-2 rounded-full bg-sidebar-primary" />{ROLE_LABEL[role] ?? role}</div>
         </div>
       </div>
       <div className="px-4 py-2 text-[11px] font-medium uppercase tracking-wider opacity-50">{t('common.mainNav')}</div>
       <nav className="flex-1 overflow-y-auto py-1">
-        {NAV.filter(n => n.roles.includes(role)).map(n => {
+        {NAV.filter(n => roleAllowed(role, n.roles)).map(n => {
           const active = n.to === '/' ? path === '/' : path.startsWith(n.to);
           return (
             <Link key={n.to} to={n.to as '/'} onClick={onNavigate}
@@ -167,7 +168,7 @@ export function AppShell({ role, name, photo, session, school, children }: { rol
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 bg-[hsl(var(--topbar))] px-4 text-white shadow">
           <button className="lg:hidden" onClick={() => setOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-          {role !== 'Teacher' && <StudentSearch />}
+          {!roleAllowed(role, ['Teacher']) && <StudentSearch />}
           <span className="hidden rounded-md bg-primary px-3 py-1 text-xs font-medium md:inline-flex">{session}</span>
           <div className="ms-auto flex items-center gap-3 text-sm">
             <LanguagePicker />

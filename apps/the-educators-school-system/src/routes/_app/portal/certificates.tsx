@@ -8,7 +8,7 @@ import { Card, PortalTitle } from '../../../components/StudentShell';
 import { listMyCertificates } from '../../../lib/portal.functions';
 import { dateLabel } from '../../../lib/util';
 
-const q = queryOptions({ queryKey: ['portal', 'certificates'], queryFn: () => listMyCertificates() });
+const q = queryOptions({ queryKey: ['portal', 'certificates'], queryFn: () => listMyCertificates({ data: {} }) });
 
 export const Route = createFileRoute('/_app/portal/certificates')({
   head: () => ({ meta: [{ title: 'Certificate | Student Portal' }] }),

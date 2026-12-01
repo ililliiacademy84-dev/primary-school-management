@@ -6,6 +6,7 @@ import { logout } from 'zitejs/auth';
 import { Button } from '@project/components/ui/button';
 import { AppShell } from '../components/AppShell';
 import { StudentShell } from '../components/StudentShell';
+import { ParentShell } from '../components/ParentShell';
 import { meQuery } from '../lib/queries';
 import type { Role } from '../lib/util';
 
@@ -26,7 +27,12 @@ function Layout() {
     if (!path.startsWith('/portal')) return <Navigate to="/portal" />;
     return <StudentShell name={data.student.name} photo={data.student.photo} school={data.schoolName}><Outlet /></StudentShell>;
   }
+  if (!data.staff && !data.student && data.parent) {
+    if (!path.startsWith('/parent')) return <Navigate to="/parent" />;
+    return <ParentShell name={data.parent.name} school={data.schoolName}><Outlet /></ParentShell>;
+  }
   if (!data.staff) return <NotRegistered />;
+  if (path.startsWith('/parent')) return <Navigate to="/" />;
   if (path.startsWith('/portal')) return <Navigate to="/" />;
   return (
     <AppShell role={data.staff.role as Role} name={data.staff.name} photo={data.staff.photo} session={data.session} school={data.schoolName}>
@@ -42,7 +48,7 @@ function NotRegistered() {
         <ShieldAlert className="mx-auto h-12 w-12 text-tile-red" />
         <h1 className="mt-4 text-xl font-semibold">Not registered</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Your email isn't on the school's staff or student list. Staff: ask the administrator to add you under Staff Management. Students: ask the office to add your email to your student record. Then sign in again.
+          Your email isn't on the school's staff or student list. Staff: ask the administrator to add you under Staff Management. Students and parents: ask the school office to add your email to the student's record. Then sign in again.
         </p>
         <Button className="mt-6" onClick={() => logout()}>Sign out</Button>
       </div>

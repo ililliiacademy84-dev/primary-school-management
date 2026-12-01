@@ -18,3 +18,6 @@ Added from the school's feature list: timetables (class, exam, test), admit card
 
 ## Student Portal
 Students whose email is saved on their student record can sign in to their own portal: profile and exam results, announcements, their group, tasks and project submissions, grade breakdown, online exams, attendance (QR check-in + calendar), class yearbook and certificates. Teachers manage tasks, projects, groups, grading and live QR attendance under "Tasks, Projects & QR Attendance".
+
+## Roles & portals
+Staff roles (Super Administrator, School Director, Record Officer/Registrar, Teacher, Homeroom Teacher, Health Officer, Report Officer, EMIS Officer, Accountant) each get their own dashboard and menu. Students use the Student Portal; parents (matched by "Parent portal email" on a student) use the Parent Portal. Sign-in is by emailed one-time code. Super Admins see everyone under Users & Access.

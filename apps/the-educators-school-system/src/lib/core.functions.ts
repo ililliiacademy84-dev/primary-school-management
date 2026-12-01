@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { signedInFn } from 'zitejs/start';
 import { zite } from 'zitejs/db';
+import { childrenOf } from './portal.server';
 import { getStaffFor, getStudentFor, requireRole, ADMIN, ALL } from './access.server';
 import { one } from './util';
 
@@ -12,7 +13,9 @@ export const getMe = signedInFn({ method: 'GET', description: "The signed-in per
     ]);
     const get = (k: string) => settings.records.find(r => r.settingKey === k)?.value ?? '';
     const student = staff ? null : await getStudentFor(context.user);
+    const kids = staff || student ? [] : await childrenOf(context.user);
     return {
+      parent: kids.length ? { name: context.user.name || kids[0].guardianName || 'Parent' } : null,
       student: student ? { id: student.id, name: student.fullName ?? '', photo: student.photo?.[0]?.url ?? null } : null,
       staff: staff ? { id: staff.id, name: staff.fullName ?? '', role: staff.role ?? 'Teacher', photo: staff.photo?.[0]?.url ?? null } : null,
       session: get('session') || '2026-2027',

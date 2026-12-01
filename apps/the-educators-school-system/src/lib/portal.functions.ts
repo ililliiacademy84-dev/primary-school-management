@@ -7,8 +7,9 @@ import { one, todayIso } from './util';
 const has = (v: string | string[] | null | undefined, id: string | null) => !!id && [v ?? []].flat().includes(id);
 const url = (a?: { url: string }[] | null) => a?.[0]?.url ?? null;
 
-export const getPortalProfile = signedInFn({ method: 'GET', description: "The signed-in student's own profile and exam results" }).handler(async ({ context }) => {
-  const c = await studentCtx(context.user);
+export const getPortalProfile = signedInFn({ method: 'GET', description: "The signed-in student's own profile and exam results" }).validator(z.object({ childId: z.string().optional() }))
+  .handler(async ({ data, context }) => {
+  const c = await studentCtx(context.user, data.childId);
   const s = c.student;
   const [cls, group, marks, exams, subjects] = await Promise.all([
     c.classId ? zite.classes.findOne({ id: c.classId }) : null,
@@ -35,8 +36,9 @@ export const getPortalProfile = signedInFn({ method: 'GET', description: "The si
   };
 });
 
-export const listPortalAnnouncements = signedInFn({ method: 'GET', description: "Notices addressed to everyone or to the student's class" }).handler(async ({ context }) => {
-  const c = await studentCtx(context.user);
+export const listPortalAnnouncements = signedInFn({ method: 'GET', description: "Notices addressed to everyone or to the student's class" }).validator(z.object({ childId: z.string().optional() }))
+  .handler(async ({ data, context }) => {
+  const c = await studentCtx(context.user, data.childId);
   const { records } = await zite.notices.findAll({ limit: 500, sort: [{ field: 'postedAt', direction: 'desc' }] });
   const today = todayIso();
   return records
@@ -61,8 +63,8 @@ export const getPortalGroup = signedInFn({ method: 'GET', description: "The stud
   };
 });
 
-async function myAssignments(user: Parameters<typeof studentCtx>[0], kind: 'Task' | 'Project') {
-  const c = await studentCtx(user);
+async function myAssignments(user: Parameters<typeof studentCtx>[0], kind: 'Task' | 'Project', childId?: string) {
+  const c = await studentCtx(user, childId);
   const [as, subs, staff] = await Promise.all([
     zite.assignments.findAll({ limit: 2000, sort: [{ field: 'dueDate', direction: 'desc' }] }),
     zite.submissions.findAll({ limit: 2000 }),
@@ -82,8 +84,8 @@ async function myAssignments(user: Parameters<typeof studentCtx>[0], kind: 'Task
 }
 
 export const listPortalTasks = signedInFn({ method: 'GET', description: "Tasks or projects set for the student's class or group, with their own submission" })
-  .validator(z.object({ kind: z.enum(['Task', 'Project']) }))
-  .handler(({ data, context }) => myAssignments(context.user, data.kind));
+  .validator(z.object({ kind: z.enum(['Task', 'Project']), childId: z.string().optional() }))
+  .handler(({ data, context }) => myAssignments(context.user, data.kind, data.childId));
 
 export const submitAssignment = signedInFn({ method: 'POST', description: 'Submits or resubmits the student’s work for a task or project' })
   .validator(z.object({ assignmentId: z.string(), title: z.string().max(200).default(''), answer: z.string().max(20000).default(''), link: z.string().max(500).default(''), fileUrls: z.array(z.string().url()).max(10).default([]) }))
@@ -106,11 +108,12 @@ export const submitAssignment = signedInFn({ method: 'POST', description: 'Submi
     else await zite.submissions.create({ record });
   });
 
-export const getPortalGrades = signedInFn({ method: 'GET', description: "The student's grade breakdown across projects, exams, attendance and tasks" }).handler(async ({ context }) => {
-  const c = await studentCtx(context.user);
+export const getPortalGrades = signedInFn({ method: 'GET', description: "The student's grade breakdown across projects, exams, attendance and tasks" }).validator(z.object({ childId: z.string().optional() }))
+  .handler(async ({ data, context }) => {
+  const c = await studentCtx(context.user, data.childId);
   const [tasks, projects, attempts, quizzes, att] = await Promise.all([
-    myAssignments(context.user, 'Task'),
-    myAssignments(context.user, 'Project'),
+    myAssignments(context.user, 'Task', data.childId),
+    myAssignments(context.user, 'Project', data.childId),
     zite.quizAttempts.findAll({ limit: 2000 }),
     zite.quizzes.findAll({ limit: 500 }),
     zite.studentAttendance.findAll({ limit: 2000, sort: [{ field: 'date', direction: 'desc' }] }),
@@ -180,8 +183,9 @@ export const submitExam = signedInFn({ method: 'POST', description: 'Marks and s
     return { score, max, correct, total: questions.length };
   });
 
-export const getPortalAttendance = signedInFn({ method: 'GET', description: "The student's attendance records and totals" }).handler(async ({ context }) => {
-  const c = await studentCtx(context.user);
+export const getPortalAttendance = signedInFn({ method: 'GET', description: "The student's attendance records and totals" }).validator(z.object({ childId: z.string().optional() }))
+  .handler(async ({ data, context }) => {
+  const c = await studentCtx(context.user, data.childId);
   const { records } = await zite.studentAttendance.findAll({ limit: 2000, sort: [{ field: 'date', direction: 'desc' }] });
   const mine = records.filter(a => has(a.student, c.student.id)).map(a => ({ date: a.date ?? '', status: a.status ?? '' }));
   const count = (s: string) => mine.filter(a => a.status === s).length;
@@ -233,8 +237,9 @@ export const saveYearbookQuote = signedInFn({ method: 'POST', description: "Upda
     await zite.students.update({ id: c.student.id, record: { yearbookQuote: data.quote } });
   });
 
-export const listMyCertificates = signedInFn({ method: 'GET', description: 'Certificates issued to the signed-in student' }).handler(async ({ context }) => {
-  const c = await studentCtx(context.user);
+export const listMyCertificates = signedInFn({ method: 'GET', description: 'Certificates issued to the signed-in student' }).validator(z.object({ childId: z.string().optional() }))
+  .handler(async ({ data, context }) => {
+  const c = await studentCtx(context.user, data.childId);
   const [certs, templates, settings] = await Promise.all([zite.issuedCertificates.findAll({ limit: 2000 }), zite.certificateTemplates.findAll({ limit: 200 }), zite.schoolSettings.findAll({ limit: 50 })]);
   const school = settings.records.find(r => r.settingKey === 'schoolName')?.value || 'The Educators';
   return {
