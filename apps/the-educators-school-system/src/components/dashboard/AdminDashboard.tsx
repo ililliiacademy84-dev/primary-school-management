@@ -34,13 +34,6 @@ export function AdminDashboard({ session }: { session: string }) {
   const { data } = useQuery(adminDashQuery);
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap justify-center gap-2 rounded-lg bg-primary p-3 shadow">
-        {QUICK.map(q => (
-          <Link key={q.label} to={q.to as '/'} title={q.label} className={`flex h-10 w-12 items-center justify-center rounded-md text-white shadow transition-transform hover:-translate-y-0.5 ${TILE_BG[q.color]}`}>
-            <q.icon className="h-4 w-4" />
-          </Link>
-        ))}
-      </div>
       <PageHeader title="Admin Dashboard" icon={PieChart}>
         <button onClick={toggle} className="flex items-center gap-1.5 text-sm font-medium text-primary"><Eye className="h-4 w-4" />Show/Hide Details</button>
       </PageHeader>

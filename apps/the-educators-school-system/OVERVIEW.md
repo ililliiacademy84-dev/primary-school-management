@@ -21,3 +21,6 @@ Students whose email is saved on their student record can sign in to their own p
 
 ## Roles & portals
 Staff roles (Super Administrator, School Director, Record Officer/Registrar, Teacher, Homeroom Teacher, Health Officer, Report Officer, EMIS Officer, Accountant) each get their own dashboard and menu. Students use the Student Portal; parents (matched by "Parent portal email" on a student) use the Parent Portal. Sign-in is by emailed one-time code. Super Admins see everyone under Users & Access.
+
+## Top bar, quick actions & print designs
+Every staff page has the colourful quick-action strip (filtered by role) and top-bar counters for new inquiries, pending leave, open complaints and active notices, plus the campus badge. ID cards print front and back with a verification QR code; certificates come in six professionally designed styles (Crimson, Emerald Greek-key, Navy & Gold, Blue Ribbon, Gold Filigree, Bold Geometric) using the school's uploaded logo and signer.

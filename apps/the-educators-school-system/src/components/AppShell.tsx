@@ -18,6 +18,7 @@ import { listMyNotifications, markNotificationsRead } from '../lib/notifications
 import { roleAllowed, ROLE_LABEL, type Role } from '../lib/util';
 import { applyDir, LANGUAGES, setLanguage } from '../i18n';
 import { Avatar } from './kit';
+import { QuickActions, TopbarCounters } from './QuickActions';
 
 type NavItem = { to: string; key: string; label?: string; icon: typeof Users; roles: Role[] };
 const ALL: Role[] = ['Super Admin', 'Accountant', 'Teacher', 'School Director', 'Registrar', 'Health Officer', 'Report Officer', 'EMIS Officer'];
@@ -171,12 +172,14 @@ export function AppShell({ role, name, photo, session, school, children }: { rol
           {!roleAllowed(role, ['Teacher']) && <StudentSearch />}
           <span className="hidden rounded-md bg-primary px-3 py-1 text-xs font-medium md:inline-flex">{session}</span>
           <div className="ms-auto flex items-center gap-3 text-sm">
+            <TopbarCounters role={role} />
             <LanguagePicker />
             <Bellbox />
             <Link to="/profile" className="hidden items-center gap-2 sm:flex"><Avatar name={name} photo={photo} className="h-7 w-7" />{name}</Link>
             <button onClick={() => logout()} className="flex items-center gap-1.5 hover:opacity-80"><LogOut className="h-4 w-4" /><span className="hidden sm:inline">{t('common.logout')}</span></button>
           </div>
         </header>
+        <QuickActions role={role} />
         <main className="print-area flex-1 p-4 sm:p-6">{children}</main>
       </div>
     </div>

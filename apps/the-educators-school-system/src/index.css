@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=UnifrakturMaguntia&family=Playfair+Display:wght@600;800&family=Oswald:wght@500;700&family=Poppins:wght@400;600;700;800&family=Cormorant+Garamond:ital@1&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
 @tailwind base;
@@ -113,5 +114,8 @@
   .no-print { display: none !important; }
   body { background: white; }
   .print-area { padding: 0 !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .cert-page { max-width: none !important; width: 100% !important; }
 }
+@page { margin: 8mm; }
 .dots-strip { background-color: hsl(var(--sidebar-background)); background-image: radial-gradient(circle, hsl(48 95% 60%) 2px, transparent 2.5px), radial-gradient(circle, hsl(192 87% 60%) 2px, transparent 2.5px); background-size: 18px 12px; background-position: 0 0, 9px 6px; }
